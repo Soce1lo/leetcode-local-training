@@ -1,6 +1,6 @@
 PROBLEM ?= 1
 
-.PHONY: build test sanitize doctor
+.PHONY: build test sanitize doctor doctor-online
 
 build:
 	./scripts/build-c "$(PROBLEM)"
@@ -13,3 +13,6 @@ sanitize:
 
 doctor:
 	./scripts/doctor
+
+doctor-online:
+	./scripts/doctor --online

@@ -28,6 +28,7 @@ Clang C11 + Example + Sanitizer 本地验证
 | --- | --- | --- |
 | `leetcode show <id>` | 拉取题面、C 模板和 Example，并同步到 `problems/` | `pick` + `edit` |
 | `leetcode submit [id\|路径]` | 把 `problems/` 中的 `solution.c` 同步到缓存后提交 | `exec` |
+| `leetcode auth-check [id]` | 用真实题目请求验证认证、网络与响应内容 | `pick` |
 | `leetcode upstream ...` | 明确调用上游 CLI | 原样转发 |
 
 直接运行原生 `exec` 会提交 `.cache/leetcode-cli/` 中的文件，可能绕过你刚编辑的 `problems/.../solution.c`。完整语义与安全边界见 [CLI 设计](docs/cli.md)。
@@ -41,11 +42,13 @@ brew install leetcode-cli uthash
 code --install-extension llvm-vs-code-extensions.vscode-clangd
 code --install-extension vadimcn.vscode-lldb
 
-./scripts/configure-leetcode-cli
-./scripts/doctor
+./scripts/configure-leetcode-cli --prompt-auth
+./scripts/doctor --online
 ```
 
-配置脚本默认使用 `leetcode.cn`，实际配置写入 `~/.leetcode/leetcode.toml`，Cookie 不进入仓库。
+配置脚本默认使用 `leetcode.cn`，并在终端静默读取 `csrftoken` 与 `LEETCODE_SESSION`。实际配置只写入权限为 `600` 的 `~/.leetcode/leetcode.toml`，Cookie 不进入仓库，也不要粘贴到聊天中。
+
+上游 CLI 的 Chrome 自动认证会把多种读取或解密失败误报成 `ChromeNotLogin`，并可能错误返回退出码 `0`。工作区兼容层因此检查实际输出，并用真实 `pick` 请求验收；自动认证通过时可以继续使用，失败时改用显式认证。不能把“Chrome 已登录”或“命令退出 0”当作成功。
 
 ### 2. 启用工作区兼容命令
 
@@ -93,7 +96,7 @@ leetcode submit 1
 │           ├── solution.c      # 可直接提交的 LeetCode 函数
 │           └── test.c          # 只覆盖官方 Examples 的本地入口
 └── scripts/
-    ├── leetcode               # 工作区兼容 CLI
+    ├── leetcode               # 工作区兼容 CLI、严格错误检测与认证验收
     ├── build-c                # C11 编译
     ├── test-c                 # Example 运行
     └── doctor                 # 环境检查
@@ -110,6 +113,7 @@ leetcode submit 1
 
 make test PROBLEM=0056
 make sanitize PROBLEM=0056
+./scripts/doctor --online
 ```
 
 编译固定使用：

@@ -42,7 +42,7 @@ leetcode.cn 隐藏测试
 - 仓库跟踪 `config/leetcode.toml.example`；
 - 本机实际配置位于 `~/.leetcode/leetcode.toml`；
 - CLI 数据位于仓库 `.cache/leetcode-cli/`；
-- Cookie 只存在于 Chrome、本机配置或临时环境变量；
+- Cookie 只存在于 Chrome、权限为 `600` 的本机配置或临时环境变量；工作区不把 Chrome 自动读取或退出码 `0` 单独视为认证成功；
 - `.clangd` 当前使用 Apple Silicon Homebrew 的 `/opt/homebrew/opt/uthash/include`。
 
 ## 语言扩展

@@ -49,6 +49,10 @@ type -a leetcode
 5. 将官方输入保存为 `examples.txt`；
 6. 已存在的 `README.md` 和 `solution.c` 不会被重新拉取覆盖。
 
+### `leetcode auth-check [id]`
+
+内部调用上游 `pick`，但不把题面或模板写入正式 `problems/`。只有上游未输出已知错误标记、返回了非空题面时才通过；默认使用题号 `1`。
+
 ### `leetcode submit [id|路径]`
 
 内部流程：
@@ -93,12 +97,24 @@ leetcode upstream pick 1
 site = "leetcode.cn"
 ```
 
-上游优先读取 Chrome 中 `leetcode.cn` 的登录 Cookie。其他浏览器可以通过环境变量提供：
+工作区不会盲目信任上游的 Chrome 自动认证。已验证的上游版本可能在输出 `ChromeNotLogin` 后仍返回退出码 `0`，而且只读取固定 Chrome Profile；兼容层会检查实际输出，自动认证只有通过真实 `auth-check` 才算可用。
+
+推荐在本机交互式配置，输入不会回显：
+
+```sh
+./scripts/configure-leetcode-cli --prompt-auth
+./scripts/doctor --online
+```
+
+也可以临时通过环境变量提供：
 
 ```sh
 export LEETCODE_CSRF='<csrftoken>'
 export LEETCODE_SESSION='<LEETCODE_SESSION>'
+./scripts/leetcode auth-check
 ```
+
+需要把环境变量安全写入本机配置时，运行 `./scripts/configure-leetcode-cli --auth-from-env`。
 
 切换国际站：
 
@@ -106,7 +122,9 @@ export LEETCODE_SESSION='<LEETCODE_SESSION>'
 LEETCODE_SITE=leetcode.com ./scripts/configure-leetcode-cli
 ```
 
-配置脚本会保留已有 Cookie 字段、创建权限为 `600` 的备份，并把工作区缓存根目录设置为 `.cache/leetcode-cli/`。
+不传认证选项时，配置脚本保留已有 Cookie 字段；它会创建权限为 `600` 的备份，并把工作区缓存根目录设置为 `.cache/leetcode-cli/`。显式字段未配置时会尝试 Chrome 自动认证；只配置一个字段属于无效状态，`doctor` 会明确失败。
+
+所有上游输出都会经过严格检查。即使 Homebrew CLI 返回 `0`，只要输出包含 `ChromeNotLogin`、Cookie 过期或网络请求错误，兼容层仍返回非零状态。
 
 ## 验收口径
 
@@ -114,6 +132,7 @@ LEETCODE_SITE=leetcode.com ./scripts/configure-leetcode-cli
 
 ```sh
 leetcode show <id>
+leetcode auth-check [id]
 make test PROBLEM=<id>
 make sanitize PROBLEM=<id>
 leetcode submit <id>

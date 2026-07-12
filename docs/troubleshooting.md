@@ -18,22 +18,37 @@ type -a leetcode
 
 ## `ChromeNotLogin`
 
-1. 在 Chrome 登录 `https://leetcode.cn/`；
-2. 确认实际配置为 `site = "leetcode.cn"`；
-3. 重新运行 `leetcode show 1`。
+这不再被解释为“你没有登录 Chrome”。上游可能因为固定 Profile 路径、Cookie 数据库布局、解密或钥匙串读取失败而输出该信息，并且可能错误返回退出码 `0`。
 
-不用 Chrome 时，通过 `LEETCODE_CSRF` 和 `LEETCODE_SESSION` 提供 Cookie。不要把它们写进仓库。
+从 Chrome DevTools 的 Application → Cookies → `https://leetcode.cn` 取得 `csrftoken` 和 `LEETCODE_SESSION`，然后在本机终端运行：
+
+```sh
+./scripts/configure-leetcode-cli --prompt-auth
+./scripts/doctor --online
+```
+
+输入过程不会回显，配置文件权限为 `600`。不要把 Cookie 写进仓库或粘贴到聊天中。
+
+临时认证也可以使用环境变量：
+
+```sh
+export LEETCODE_CSRF='<csrftoken>'
+export LEETCODE_SESSION='<LEETCODE_SESSION>'
+./scripts/leetcode auth-check
+```
+
+`auth-check` 必须实际返回非空题面才算通过；单独运行 `./scripts/doctor` 只检查本机依赖和认证配置状态，不证明 Chrome 自动认证当前可用。
 
 ## `未生成 C 模板`
 
 先检查：
 
 ```sh
-./scripts/doctor
+./scripts/doctor --online
 leetcode upstream --version
 ```
 
-然后重新运行 `./scripts/configure-leetcode-cli`。当前缓存模板使用单层文件名 `${fid}-${slug}.solution`，这是为了兼容上游不会自动创建深层父目录的行为。
+如果在线认证通过但仍没有模板，再检查缓存配置。当前缓存模板使用单层文件名 `${fid}-${slug}.solution`，这是为了兼容上游不会自动创建深层父目录的行为。
 
 ## 原生 `edit` 后正式代码没有变化
 

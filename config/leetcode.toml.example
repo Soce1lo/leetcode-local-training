@@ -10,6 +10,8 @@ lang = "c"
 pick = "${fid}-${slug}.solution"
 
 [cookies]
+# Chrome 自动认证通过 auth-check 时可以留空；失败时显式配置这两个字段。
+# 使用 scripts/configure-leetcode-cli --prompt-auth，不要把真实值写进仓库。
 csrf = ""
 session = ""
 site = "leetcode.cn"

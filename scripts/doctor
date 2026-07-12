@@ -7,6 +7,24 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 failures=0
+online=false
+
+while (($#)); do
+    case "$1" in
+        --online)
+            online=true
+            ;;
+        -h|--help)
+            printf '用法：%s [--online]\n' "$0"
+            printf '  --online  额外执行真实 pick 请求验证认证和网络\n'
+            exit 0
+            ;;
+        *)
+            die "未知参数：$1"
+            ;;
+    esac
+    shift
+done
 
 check_command() {
     local label="$1"
@@ -53,9 +71,38 @@ else
     failures=$((failures + 1))
 fi
 
+auth_source=""
+auth_status=0
+if auth_source="$(leetcode_auth_source)"; then
+    printf '✓ %-18s %s\n' '显式认证' "$auth_source"
+else
+    auth_status=$?
+    if ((auth_status == 2)); then
+        printf '✗ %-18s csrf 与 session 只配置了一个\n' '显式认证'
+        failures=$((failures + 1))
+    else
+        printf '· %-18s 未配置；在线检查将尝试 Chrome 自动认证\n' '显式认证'
+    fi
+fi
+
+if [[ "$online" == true && $failures -eq 0 ]]; then
+    if auth_output="$("$SCRIPT_DIR/leetcode" auth-check 1 2>&1)"; then
+        printf '✓ %-18s %s\n' '在线认证' "$auth_output"
+    else
+        printf '✗ %-18s %s\n' '在线认证' "$auth_output"
+        failures=$((failures + 1))
+    fi
+elif [[ "$online" == false ]]; then
+    printf '· %-18s 使用 ./scripts/doctor --online 验证\n' '在线认证'
+fi
+
 if ((failures > 0)); then
     printf '\n环境检查失败：%d 项\n' "$failures" >&2
     exit 1
 fi
 
-printf '\n本地开发环境检查通过。在线拉取/提交依赖目标站点的有效 LeetCode 登录态。\n'
+if [[ "$online" == true ]]; then
+    printf '\n本地开发环境与在线认证检查通过。\n'
+else
+    printf '\n本地开发环境与认证配置状态检查通过。\n'
+fi

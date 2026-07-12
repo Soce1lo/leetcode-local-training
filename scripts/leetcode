@@ -6,12 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-UPSTREAM="${LEETCODE_CLI_BIN:-}"
-if [[ -z "$UPSTREAM" ]]; then
-    command -v brew >/dev/null 2>&1 || die "找不到 Homebrew"
-    UPSTREAM="$(brew --prefix)/bin/leetcode"
-fi
-[[ -x "$UPSTREAM" ]] || die "找不到上游 CLI；运行 brew install leetcode-cli"
+UPSTREAM="$(leetcode_upstream_path)"
 
 STATE_CODE="$WORKSPACE_ROOT/.cache/leetcode-cli/code"
 
@@ -22,7 +17,8 @@ usage() {
 用法：
   leetcode show <id>                 拉取题面、C 模板和 Example
   leetcode submit [id|路径]          提交 solution.c；题目目录内可省略参数
-  leetcode doctor                    检查本地环境
+  leetcode auth-check [id]           用真实题目请求验证在线认证；默认题号 1
+  leetcode doctor [--online]         检查本地环境，可选真实在线认证
   leetcode upstream <args...>        直接调用上游 leetcode-cli
 
 Homebrew 上游原生命令：pick/edit/test/exec。
@@ -43,18 +39,20 @@ show_problem() {
     local problem_dir=""
 
     [[ "$id_input" =~ ^[0-9]+$ ]] || die "show 需要数字题号"
+    validate_leetcode_auth_configuration
     id=$((10#$id_input))
     printf -v padded '%04d' "$id"
     desc_file="$(mktemp "${TMPDIR:-/tmp}/leetcode-desc.XXXXXX")"
     trap 'rm -f "$desc_file"' RETURN
 
-    "$UPSTREAM" pick "$id" >"$desc_file"
-    "$UPSTREAM" edit --lang c "$id"
+    run_leetcode_upstream_strict "$UPSTREAM" pick "$id" >"$desc_file" || die "上游 pick 失败；题面未写入工作区"
+    [[ -s "$desc_file" ]] || die "上游 pick 没有返回题面"
+    run_leetcode_upstream_strict "$UPSTREAM" edit --lang c "$id" || die "上游 edit 失败；C 模板未生成"
 
     shopt -s nullglob
     generated=("$STATE_CODE/$id-"*.solution.c)
     shopt -u nullglob
-    ((${#generated[@]} == 1)) || die "未生成 C 模板。请先在 Chrome 登录目标 LeetCode 站点，或配置 Cookie"
+    ((${#generated[@]} == 1)) || die "未生成唯一 C 模板；检查 CLI 缓存配置和题目语言支持"
 
     source_file="${generated[0]}"
     remote_dir="$(basename "$source_file" .solution.c)"
@@ -88,6 +86,7 @@ submit_problem() {
     local source_file=""
     local remote_file=""
 
+    validate_leetcode_auth_configuration
     problem_dir="$(resolve_problem "${1:-.}")"
     base="$(basename "$problem_dir")"
     padded="${base%%-*}"
@@ -101,7 +100,23 @@ submit_problem() {
 
     cp "$source_file" "$remote_file"
     printf '正在提交 %s（C11）...\n' "$base"
-    "$UPSTREAM" exec "$id"
+    run_leetcode_upstream_strict "$UPSTREAM" exec "$id" || die "上游提交失败"
+}
+
+check_auth() {
+    local id_input="${1:-1}"
+    local id=""
+    local output_file=""
+
+    [[ "$id_input" =~ ^[0-9]+$ ]] || die "auth-check 需要数字题号"
+    validate_leetcode_auth_configuration
+    id=$((10#$id_input))
+    output_file="$(mktemp "${TMPDIR:-/tmp}/leetcode-auth-check.XXXXXX")"
+    trap 'rm -f "$output_file"' RETURN
+
+    run_leetcode_upstream_strict "$UPSTREAM" pick "$id" >"$output_file" || die "在线认证失败"
+    [[ -s "$output_file" ]] || die "在线认证请求没有返回题面"
+    printf '在线认证通过：leetcode pick %d 返回 %d 字节题面\n' "$id" "$(wc -c <"$output_file" | tr -d ' ')"
 }
 
 command_name="${1:-help}"
@@ -114,16 +129,19 @@ case "$command_name" in
     submit)
         submit_problem "$@"
         ;;
+    auth-check)
+        check_auth "$@"
+        ;;
     doctor)
-        "$SCRIPT_DIR/doctor"
+        "$SCRIPT_DIR/doctor" "$@"
         ;;
     upstream)
-        "$UPSTREAM" "$@"
+        run_leetcode_upstream_strict "$UPSTREAM" "$@"
         ;;
     help|-h|--help)
         usage
         ;;
     *)
-        "$UPSTREAM" "$command_name" "$@"
+        run_leetcode_upstream_strict "$UPSTREAM" "$command_name" "$@"
         ;;
 esac

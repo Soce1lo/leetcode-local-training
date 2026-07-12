@@ -11,6 +11,46 @@ config_file="$config_dir/leetcode.toml"
 site="${LEETCODE_SITE:-leetcode.cn}"
 csrf_line='csrf = ""'
 session_line='session = ""'
+auth_mode="preserve"
+
+usage() {
+    cat <<'EOF'
+用法：configure-leetcode-cli [认证选项]
+
+认证选项（只能选一个）：
+  --prompt-auth     在终端静默输入 csrftoken 和 LEETCODE_SESSION
+  --auth-from-env   从 LEETCODE_CSRF 和 LEETCODE_SESSION 写入本机配置
+  --clear-auth      清空本机配置中的认证字段
+
+不传认证选项时保留已有字段。配置只写入 ~/.leetcode/leetcode.toml，权限为 600。
+EOF
+}
+
+toml_quote() {
+    local value="$1"
+
+    [[ "$value" != *$'\n'* && "$value" != *$'\r'* ]] || die "认证值不能包含换行"
+    value="${value//\\/\\\\}"
+    value="${value//\"/\\\"}"
+    printf '"%s"' "$value"
+}
+
+while (($#)); do
+    case "$1" in
+        --prompt-auth|--auth-from-env|--clear-auth)
+            [[ "$auth_mode" == preserve ]] || die "认证选项只能指定一个"
+            auth_mode="${1#--}"
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            die "未知参数：$1"
+            ;;
+    esac
+    shift
+done
 
 case "$site" in
     leetcode.com|leetcode.cn) ;;
@@ -27,6 +67,28 @@ if [[ -f "$config_file" ]]; then
     cp "$config_file" "$config_file.backup"
     chmod 600 "$config_file.backup"
 fi
+
+case "$auth_mode" in
+    prompt-auth)
+        [[ -t 0 ]] || die "--prompt-auth 需要交互式终端"
+        read -r -s -p 'csrftoken：' csrf_value
+        printf '\n'
+        read -r -s -p 'LEETCODE_SESSION：' session_value
+        printf '\n'
+        [[ -n "$csrf_value" && -n "$session_value" ]] || die "两个认证值都不能为空"
+        csrf_line="csrf = $(toml_quote "$csrf_value")"
+        session_line="session = $(toml_quote "$session_value")"
+        ;;
+    auth-from-env)
+        [[ -n "${LEETCODE_CSRF:-}" && -n "${LEETCODE_SESSION:-}" ]] || die "LEETCODE_CSRF 和 LEETCODE_SESSION 必须同时设置"
+        csrf_line="csrf = $(toml_quote "$LEETCODE_CSRF")"
+        session_line="session = $(toml_quote "$LEETCODE_SESSION")"
+        ;;
+    clear-auth)
+        csrf_line='csrf = ""'
+        session_line='session = ""'
+        ;;
+esac
 
 escaped_root="${WORKSPACE_ROOT//\\/\\\\}"
 escaped_root="${escaped_root//\"/\\\"}"
@@ -54,3 +116,13 @@ chmod 600 "$config_file"
 printf '已配置：%s\n' "$config_file"
 printf '站点：%s\n' "$site"
 printf '工作区缓存：%s/.cache/leetcode-cli\n' "$WORKSPACE_ROOT"
+if auth_source="$(leetcode_auth_source)"; then
+    printf '显式认证：已配置（%s）\n' "$auth_source"
+else
+    auth_status=$?
+    if ((auth_status == 2)); then
+        die "显式认证不完整；重新运行并同时配置 csrf 和 session"
+    fi
+    printf '提示：显式认证未配置，将尝试上游 Chrome 自动认证。\n' >&2
+    printf '运行 ./scripts/doctor --online 做真实验证；失败时使用 --prompt-auth。\n' >&2
+fi
