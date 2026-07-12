@@ -1,0 +1,156 @@
+# LeetCode Local Training Workspace
+
+一个面向个人训练的本地 LeetCode 工作区：力扣中国站负责题库和最终判题，VS Code、Clang 与本地脚本负责 C 语言编写、编译、Example 验证和调试。
+
+当前重点支持 C11、`qsort`、`uthash`、基础指针与动态内存；目录已经按“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
+
+## 工作流
+
+```text
+leetcode.cn 获取题目
+        ↓
+problems/NNNN-slug/c/solution.c 编写代码
+        ↓
+Clang C11 + Example + Sanitizer 本地验证
+        ↓
+同步到 CLI 缓存并提交力扣隐藏测试
+        ↓
+根据 Accepted / Failed 结果继续迭代
+```
+
+## 先理解两层 CLI
+
+本仓库安装的是 Homebrew 当前提供的 `clearloop/leetcode-cli`。它的原生命令是 `pick/edit/test/exec`，并没有原生 `show/submit`。
+
+为了满足本工作区的目录和命令约定，`scripts/leetcode` 提供兼容层：
+
+| 工作区命令 | 作用 | 上游原生命令 |
+| --- | --- | --- |
+| `leetcode show <id>` | 拉取题面、C 模板和 Example，并同步到 `problems/` | `pick` + `edit` |
+| `leetcode submit [id\|路径]` | 把 `problems/` 中的 `solution.c` 同步到缓存后提交 | `exec` |
+| `leetcode upstream ...` | 明确调用上游 CLI | 原样转发 |
+
+直接运行原生 `exec` 会提交 `.cache/leetcode-cli/` 中的文件，可能绕过你刚编辑的 `problems/.../solution.c`。完整语义与安全边界见 [CLI 设计](docs/cli.md)。
+
+## 快速开始
+
+### 1. 安装与配置
+
+```sh
+brew install leetcode-cli uthash
+code --install-extension llvm-vs-code-extensions.vscode-clangd
+code --install-extension vadimcn.vscode-lldb
+
+./scripts/configure-leetcode-cli
+./scripts/doctor
+```
+
+配置脚本默认使用 `leetcode.cn`，实际配置写入 `~/.leetcode/leetcode.toml`，Cookie 不进入仓库。
+
+### 2. 启用工作区兼容命令
+
+在仓库根目录运行：
+
+```sh
+export PATH="$PWD/scripts:$PATH"
+hash -r
+type -a leetcode
+```
+
+输出中应优先看到当前仓库的 `scripts/leetcode`。如果不想修改 `PATH`，所有兼容命令也可以写成 `./scripts/leetcode ...`。
+
+### 3. 完成一道题
+
+```sh
+leetcode show 1
+code problems/0001-two-sum/c/solution.c
+
+make test PROBLEM=1
+make sanitize PROBLEM=1
+
+leetcode submit 1
+```
+
+在题目目录中可直接执行 `leetcode submit`，也可以传入题目目录或 `solution.c` 路径。
+
+## 目录结构
+
+```text
+.
+├── AGENTS.md                    # Agent 协作、修改和验证规则
+├── config/
+│   └── leetcode.toml.example   # 无密钥的 CLI 配置示例
+├── docs/
+│   ├── architecture.md         # 组件、数据流和扩展边界
+│   ├── c-workflow.md           # C 编译、测试与新增题目流程
+│   ├── cli.md                  # 兼容层与上游原生命令
+│   └── troubleshooting.md      # 常见问题
+├── problems/
+│   └── 0001-two-sum/
+│       ├── README.md           # 题目摘要、Examples 和训练点
+│       ├── examples.txt        # CLI 拉取的 Example 原始输入
+│       └── c/
+│           ├── solution.c      # 可直接提交的 LeetCode 函数
+│           └── test.c          # 只覆盖官方 Examples 的本地入口
+└── scripts/
+    ├── leetcode               # 工作区兼容 CLI
+    ├── build-c                # C11 编译
+    ├── test-c                 # Example 运行
+    └── doctor                 # 环境检查
+```
+
+`.cache/leetcode-cli/` 保存上游题库、模板和提交缓存；`problems/**/c/.build/` 保存本地二进制。两者都不会进入 Git。
+
+## 本地验证
+
+```sh
+./scripts/build-c 1
+./scripts/test-c 1
+./scripts/test-c --sanitize 1
+
+make test PROBLEM=0056
+make sanitize PROBLEM=0056
+```
+
+编译固定使用：
+
+```text
+-std=c11 -Wall -Wextra -Wpedantic -g -O0
+```
+
+Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`test.c` 只是每道题的显式 Example 驱动，不是通用判题框架。详见 [C 训练工作流](docs/c-workflow.md)。
+
+## VS Code
+
+打开任意题目的 `solution.c` 或 `test.c` 后可以使用：
+
+- `C: build current problem`：编译当前题目；
+- `C: test Examples`：运行官方 Examples；
+- `C: test Examples with sanitizers`：运行 Sanitizer；
+- `Debug current C problem Examples`：使用 CodeLLDB 断点调试。
+
+## 当前示例
+
+| 题目 | 训练点 | 本地状态 |
+| --- | --- | --- |
+| [0001. Two Sum](problems/0001-two-sum/README.md) | `uthash`、动态内存、返回数组 | 3/3 Examples + Sanitizer 通过 |
+| [0056. Merge Intervals](problems/0056-merge-intervals/README.md) | `qsort`、二级指针、二维结果 | 2/2 Examples + Sanitizer 通过 |
+
+## 文档
+
+- [CLI 设计与命令边界](docs/cli.md)
+- [C 训练工作流](docs/c-workflow.md)
+- [架构与扩展边界](docs/architecture.md)
+- [常见问题](docs/troubleshooting.md)
+- [Agent 协作规则](AGENTS.md)
+
+## 明确边界
+
+本仓库不实现：
+
+- 自建判题系统或隐藏测试模拟；
+- 自动生成测试；
+- AI 自动解题；
+- Web UI 或在线服务。
+
+本地只验证 LeetCode 官方 Examples。隐藏测试与 Accepted / Failed 最终结论始终由力扣提交负责。

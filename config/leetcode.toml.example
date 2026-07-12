@@ -1,0 +1,21 @@
+# 参考配置。推荐运行 scripts/configure-leetcode-cli 生成本机实际配置。
+# 不要把 ~/.leetcode/leetcode.toml 或 Cookie 提交到仓库。
+[code]
+# 兼容层负责提示 VS Code 路径，上游 edit 只生成缓存文件，因此禁用自动编辑器。
+editor = "/usr/bin/true"
+# 保存上游提供的 Example 原始输入。
+test = true
+lang = "c"
+# 使用单层缓存文件名；正式训练文件由 scripts/leetcode 同步到 problems/NNNN-slug/。
+pick = "${fid}-${slug}.solution"
+
+[cookies]
+csrf = ""
+session = ""
+site = "leetcode.cn"
+
+[storage]
+code = "code"
+# scripts/configure-leetcode-cli 会把占位符替换成当前仓库绝对路径。
+root = "__WORKSPACE__/.cache/leetcode-cli"
+scripts = "scripts"

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+sanitize=false
+problem_arg=""
+
+while (($#)); do
+    case "$1" in
+        --sanitize)
+            sanitize=true
+            ;;
+        -h|--help)
+            printf '用法：%s [--sanitize] <题号|题目目录|题目内文件>\n' "$0"
+            exit 0
+            ;;
+        *)
+            [[ -z "$problem_arg" ]] || die "只能指定一道题"
+            problem_arg="$1"
+            ;;
+    esac
+    shift
+done
+
+[[ -n "$problem_arg" ]] || die "请指定题号、题目目录或题目内文件"
+
+problem_dir="$(resolve_problem "$problem_arg")"
+c_dir="$problem_dir/c"
+test_file="$c_dir/test.c"
+build_dir="$c_dir/.build"
+binary="$build_dir/test-c"
+cc="${CC:-clang}"
+
+command -v "$cc" >/dev/null 2>&1 || die "找不到 C 编译器：$cc"
+[[ -f "$c_dir/solution.c" ]] || die "缺少 $c_dir/solution.c"
+[[ -f "$test_file" ]] || die "缺少 $test_file；请只把 LeetCode Example 写入该文件"
+
+flags=(-std=c11 -Wall -Wextra -Wpedantic -g -O0)
+if [[ "$sanitize" == true ]]; then
+    flags+=("-fsanitize=address,undefined" -fno-omit-frame-pointer)
+fi
+
+mkdir -p "$build_dir"
+"$cc" "${flags[@]}" -I"$(uthash_include_dir)" "$test_file" -o "$binary"
+printf '编译通过：%s\n' "$binary"

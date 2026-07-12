@@ -1,0 +1,6 @@
+.DS_Store
+.cache/
+/outputs/
+/test.plist
+/work/
+problems/**/c/.build/

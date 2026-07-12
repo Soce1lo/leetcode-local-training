@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+sanitize=false
+problem_arg=""
+
+while (($#)); do
+    case "$1" in
+        --sanitize)
+            sanitize=true
+            ;;
+        -h|--help)
+            printf '用法：%s [--sanitize] <题号|题目目录|题目内文件>\n' "$0"
+            exit 0
+            ;;
+        *)
+            [[ -z "$problem_arg" ]] || die "只能指定一道题"
+            problem_arg="$1"
+            ;;
+    esac
+    shift
+done
+
+[[ -n "$problem_arg" ]] || die "请指定题号、题目目录或题目内文件"
+problem_dir="$(resolve_problem "$problem_arg")"
+
+if [[ "$sanitize" == true ]]; then
+    "$SCRIPT_DIR/build-c" --sanitize "$problem_dir"
+else
+    "$SCRIPT_DIR/build-c" "$problem_dir"
+fi
+
+printf '运行 LeetCode Example：%s\n' "$(basename "$problem_dir")"
+"$problem_dir/c/.build/test-c"

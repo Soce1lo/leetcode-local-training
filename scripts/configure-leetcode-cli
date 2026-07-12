@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+config_dir="$HOME/.leetcode"
+config_file="$config_dir/leetcode.toml"
+site="${LEETCODE_SITE:-leetcode.cn}"
+csrf_line='csrf = ""'
+session_line='session = ""'
+
+case "$site" in
+    leetcode.com|leetcode.cn) ;;
+    *) die "LEETCODE_SITE 只能是 leetcode.com 或 leetcode.cn" ;;
+esac
+
+mkdir -p "$config_dir" "$WORKSPACE_ROOT/.cache/leetcode-cli"
+
+if [[ -f "$config_file" ]]; then
+    csrf_line="$(sed -n 's/^csrf = /csrf = /p' "$config_file" | head -n 1)"
+    session_line="$(sed -n 's/^session = /session = /p' "$config_file" | head -n 1)"
+    [[ -n "$csrf_line" ]] || csrf_line='csrf = ""'
+    [[ -n "$session_line" ]] || session_line='session = ""'
+    cp "$config_file" "$config_file.backup"
+    chmod 600 "$config_file.backup"
+fi
+
+escaped_root="${WORKSPACE_ROOT//\\/\\\\}"
+escaped_root="${escaped_root//\"/\\\"}"
+temp_file="$config_file.tmp"
+
+{
+    printf '%s\n' '[code]'
+    printf '%s\n' 'editor = "/usr/bin/true"'
+    printf '%s\n' 'test = true'
+    printf '%s\n' 'lang = "c"'
+    # shellcheck disable=SC2016 # 这是 leetcode-cli 的模板变量，不由 shell 展开。
+    printf '%s\n\n' 'pick = "${fid}-${slug}.solution"'
+    printf '%s\n' '[cookies]'
+    printf '%s\n' "$csrf_line"
+    printf '%s\n' "$session_line"
+    printf 'site = "%s"\n\n' "$site"
+    printf '%s\n' '[storage]'
+    printf '%s\n' 'code = "code"'
+    printf 'root = "%s/.cache/leetcode-cli"\n' "$escaped_root"
+    printf '%s\n' 'scripts = "scripts"'
+} >"$temp_file"
+
+mv "$temp_file" "$config_file"
+chmod 600 "$config_file"
+printf '已配置：%s\n' "$config_file"
+printf '站点：%s\n' "$site"
+printf '工作区缓存：%s/.cache/leetcode-cli\n' "$WORKSPACE_ROOT"

@@ -1,0 +1,75 @@
+# AGENTS.md
+
+## 通用沟通
+
+- 始终使用简体中文与用户沟通。
+- 先给结论和真实验证结果，再说明实现细节。
+- 不得把“命令看起来成功”当成验收；需要报告实际退出状态、测试数量或远端结果。
+
+## 仓库目标
+
+本仓库是个人 LeetCode 训练环境：力扣中国站负责题库与最终隐藏测试，本地负责 C11 编写、编译、官方 Example 测试和调试。Agent 可以推荐题目、分析代码、给出改进建议和整理进度，但不得默认自动解题。
+
+## 命令语义
+
+- `scripts/leetcode` 是工作区兼容层，不是 Homebrew 上游 CLI 本体。
+- `leetcode show <id>` 和 `leetcode submit` 是本仓库定义的兼容命令。
+- Homebrew 上游原生命令是 `pick/edit/test/exec`。
+- 调用上游时使用 `leetcode upstream ...` 或绝对路径 `/opt/homebrew/bin/leetcode`。
+- 不要直接用原生 `exec` 提交，除非已经确认 `.cache/leetcode-cli/code/` 与 `problems/.../c/solution.c` 完全同步。
+- 上游原生 `test` 是在线解释执行，不代替本地 Clang 与 Sanitizer。
+
+## 文件边界
+
+- 正式解题代码位于 `problems/NNNN-slug/<language>/solution.*`。
+- C 的 `solution.c` 只包含 LeetCode 可提交函数，不放 `main`、本地断言或调试输出。
+- C 的 `test.c` 只编排题目官方 Examples；不要生成隐藏测试、随机测试或通用判题框架。
+- `.cache/leetcode-cli/`、`problems/**/c/.build/` 和本机 Cookie 不得提交。
+- 不要把 `~/.leetcode/leetcode.toml` 复制进仓库；仓库只维护 `config/leetcode.toml.example`。
+- 不要修改无关 VS Code 用户配置或其他仓库文件。
+
+## C 语言约束
+
+- 使用 C11。
+- 必须通过 `-Wall -Wextra -Wpedantic`。
+- 涉及动态内存时同时运行 AddressSanitizer 与 UndefinedBehaviorSanitizer。
+- `qsort` 比较函数不要通过直接相减比较可能溢出的整数。
+- 使用 `uthash` 时包含 `"uthash.h"`，本地头文件由 Homebrew 提供。
+- LeetCode 返回值、`returnSize`、`returnColumnSizes` 和内存所有权必须与题目签名一致。
+
+## 新增题目
+
+1. 优先运行 `leetcode show <id>` 拉取题面和 C 模板。
+2. 保持目录名为四位题号：`problems/0001-two-sum/`。
+3. 只在 `test.c` 中添加官方 Examples。
+4. 运行普通测试和 Sanitizer。
+5. 更新题目 README，写明 CN 题目链接、训练点、Example 数量和验证命令。
+
+已有题目再次执行 `leetcode show` 时，不得覆盖人工整理的 README 或已有 `solution.c`。
+
+## 修改后的最低验证
+
+文档或脚本修改后运行：
+
+```sh
+bash -n scripts/common.sh scripts/build-c scripts/test-c scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+shellcheck -x scripts/common.sh scripts/build-c scripts/test-c scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+./scripts/doctor
+```
+
+C 代码修改后还需运行目标题目的：
+
+```sh
+./scripts/test-c <id>
+./scripts/test-c --sanitize <id>
+```
+
+JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。
+
+## Git 与发布
+
+- 提交前检查完整文件列表、尾随空白、脚本语法和目标题目测试。
+- 不提交 `.cache`、构建产物、Cookie、浏览器数据或静态分析临时文件。
+- 不覆盖用户未要求的改动。
+- 只有用户明确要求时才提交代码到 LeetCode 或推送 GitHub。
+- 远端提交后报告仓库、分支、提交哈希和真实验证结果。

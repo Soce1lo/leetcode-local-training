@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+failures=0
+
+check_command() {
+    local label="$1"
+    local command_name="$2"
+    if command -v "$command_name" >/dev/null 2>&1; then
+        printf '✓ %-18s %s\n' "$label" "$(command -v "$command_name")"
+    else
+        printf '✗ %-18s 未找到 %s\n' "$label" "$command_name"
+        failures=$((failures + 1))
+    fi
+}
+
+check_command Homebrew brew
+check_command Clang clang
+check_command Clangd clangd
+check_command LLDB lldb
+check_command 'VS Code CLI' code
+
+if [[ -x "$(brew --prefix 2>/dev/null)/bin/leetcode" ]]; then
+    printf '✓ %-18s %s\n' 'LeetCode CLI' "$(brew --prefix)/bin/leetcode"
+else
+    printf '✗ %-18s 运行 brew install leetcode-cli\n' 'LeetCode CLI'
+    failures=$((failures + 1))
+fi
+
+if code --list-extensions 2>/dev/null | grep -Fqx 'vadimcn.vscode-lldb'; then
+    printf '✓ %-18s %s\n' 'CodeLLDB' 'vadimcn.vscode-lldb'
+else
+    printf '✗ %-18s 运行 code --install-extension vadimcn.vscode-lldb\n' 'CodeLLDB'
+    failures=$((failures + 1))
+fi
+
+if include_dir="$(uthash_include_dir 2>/dev/null)"; then
+    printf '✓ %-18s %s/uthash.h\n' uthash "$include_dir"
+else
+    printf '✗ %-18s 运行 brew install uthash\n' uthash
+    failures=$((failures + 1))
+fi
+
+if [[ -f "$HOME/.leetcode/leetcode.toml" ]]; then
+    printf '✓ %-18s %s\n' 'CLI 配置' "$HOME/.leetcode/leetcode.toml"
+else
+    printf '✗ %-18s 运行 ./scripts/configure-leetcode-cli\n' 'CLI 配置'
+    failures=$((failures + 1))
+fi
+
+if ((failures > 0)); then
+    printf '\n环境检查失败：%d 项\n' "$failures" >&2
+    exit 1
+fi
+
+printf '\n本地开发环境检查通过。在线拉取/提交依赖目标站点的有效 LeetCode 登录态。\n'

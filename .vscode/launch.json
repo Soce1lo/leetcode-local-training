@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug current C problem Examples",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${fileDirname}/.build/test-c",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "C: build current problem"
+    }
+  ]
+}

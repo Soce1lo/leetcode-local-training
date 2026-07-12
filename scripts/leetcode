@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+UPSTREAM="${LEETCODE_CLI_BIN:-}"
+if [[ -z "$UPSTREAM" ]]; then
+    command -v brew >/dev/null 2>&1 || die "找不到 Homebrew"
+    UPSTREAM="$(brew --prefix)/bin/leetcode"
+fi
+[[ -x "$UPSTREAM" ]] || die "找不到上游 CLI；运行 brew install leetcode-cli"
+
+STATE_CODE="$WORKSPACE_ROOT/.cache/leetcode-cli/code"
+
+usage() {
+    cat <<'EOF'
+本地训练工作区的 LeetCode 兼容入口（show/submit 不是上游原生命令）
+
+用法：
+  leetcode show <id>                 拉取题面、C 模板和 Example
+  leetcode submit [id|路径]          提交 solution.c；题目目录内可省略参数
+  leetcode doctor                    检查本地环境
+  leetcode upstream <args...>        直接调用上游 leetcode-cli
+
+Homebrew 上游原生命令：pick/edit/test/exec。
+未识别的命令会原样转发；直接 exec 会提交缓存文件，请优先使用 submit。
+EOF
+}
+
+show_problem() {
+    local id_input="${1:-}"
+    local id=""
+    local padded=""
+    local desc_file=""
+    local generated=()
+    local source_file=""
+    local source_tests=""
+    local remote_dir=""
+    local slug=""
+    local problem_dir=""
+
+    [[ "$id_input" =~ ^[0-9]+$ ]] || die "show 需要数字题号"
+    id=$((10#$id_input))
+    printf -v padded '%04d' "$id"
+    desc_file="$(mktemp "${TMPDIR:-/tmp}/leetcode-desc.XXXXXX")"
+    trap 'rm -f "$desc_file"' RETURN
+
+    "$UPSTREAM" pick "$id" >"$desc_file"
+    "$UPSTREAM" edit --lang c "$id"
+
+    shopt -s nullglob
+    generated=("$STATE_CODE/$id-"*.solution.c)
+    shopt -u nullglob
+    ((${#generated[@]} == 1)) || die "未生成 C 模板。请先在 Chrome 登录目标 LeetCode 站点，或配置 Cookie"
+
+    source_file="${generated[0]}"
+    remote_dir="$(basename "$source_file" .solution.c)"
+    slug="${remote_dir#"$id-"}"
+    problem_dir="$WORKSPACE_ROOT/problems/$padded-$slug"
+    mkdir -p "$problem_dir/c"
+
+    if [[ ! -f "$problem_dir/README.md" ]]; then
+        cp "$desc_file" "$problem_dir/README.md"
+    fi
+    if [[ ! -f "$problem_dir/c/solution.c" ]]; then
+        cp "$source_file" "$problem_dir/c/solution.c"
+    fi
+
+    source_tests="${source_file%.c}.tests.dat"
+    if [[ -f "$source_tests" ]]; then
+        cp "$source_tests" "$problem_dir/examples.txt"
+    fi
+
+    printf '已拉取：%s\n' "$problem_dir"
+    printf '编辑：code "%s"\n' "$problem_dir/c/solution.c"
+    printf '提示：请为 Example 补充 %s 后运行本地测试。\n' "$problem_dir/c/test.c"
+}
+
+submit_problem() {
+    local problem_dir=""
+    local base=""
+    local padded=""
+    local id=""
+    local slug=""
+    local source_file=""
+    local remote_file=""
+
+    problem_dir="$(resolve_problem "${1:-.}")"
+    base="$(basename "$problem_dir")"
+    padded="${base%%-*}"
+    id=$((10#$padded))
+    slug="${base#*-}"
+    source_file="$problem_dir/c/solution.c"
+    remote_file="$STATE_CODE/$id-$slug.solution.c"
+
+    [[ -f "$source_file" ]] || die "缺少 $source_file"
+    [[ -d "$(dirname "$remote_file")" ]] || die "找不到 CLI 题目缓存；请先运行 leetcode show $id"
+
+    cp "$source_file" "$remote_file"
+    printf '正在提交 %s（C11）...\n' "$base"
+    "$UPSTREAM" exec "$id"
+}
+
+command_name="${1:-help}"
+shift || true
+
+case "$command_name" in
+    show)
+        show_problem "$@"
+        ;;
+    submit)
+        submit_problem "$@"
+        ;;
+    doctor)
+        "$SCRIPT_DIR/doctor"
+        ;;
+    upstream)
+        "$UPSTREAM" "$@"
+        ;;
+    help|-h|--help)
+        usage
+        ;;
+    *)
+        "$UPSTREAM" "$command_name" "$@"
+        ;;
+esac

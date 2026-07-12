@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "C: build current problem",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/build-c",
+      "args": ["${file}"],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "C: test Examples",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/test-c",
+      "args": ["${file}"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "C: test Examples with sanitizers",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/test-c",
+      "args": ["--sanitize", "${file}"],
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}

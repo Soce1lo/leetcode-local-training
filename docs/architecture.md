@@ -1,0 +1,77 @@
+# 架构与扩展边界
+
+## 组件职责
+
+| 组件 | 职责 | 不负责 |
+| --- | --- | --- |
+| 力扣中国站 | 题库、账号、在线解释执行、隐藏测试、最终判题 | 本地编辑与调试 |
+| Homebrew `leetcode-cli` | 访问力扣 API、题库缓存、模板、在线测试和提交 | 四位题号目录、本地 C 编译 |
+| `scripts/leetcode` | 命令兼容、缓存与正式题目目录同步 | 判题、生成隐藏测试 |
+| Clang 与脚本 | C11 编译、Warnings、Example、Sanitizer | 在线 Accepted 判断 |
+| VS Code | 编辑、clangd、任务、LLDB | 题库和在线服务 |
+| Agent | 推荐、分析、建议、进度整理 | 默认自动解题或自动提交 |
+
+## 数据流
+
+```text
+leetcode.cn
+    │ 题面 / 模板 / Examples
+    ▼
+.cache/leetcode-cli/          上游状态层，Git 忽略
+    │ scripts/leetcode show
+    ▼
+problems/NNNN-slug/           正式训练层，Git 跟踪
+    │ build-c / test-c
+    ▼
+problems/.../c/.build/        临时构建层，Git 忽略
+
+提交方向：
+problems/.../c/solution.c
+    │ scripts/leetcode submit
+    ▼
+.cache/leetcode-cli/code/
+    │ upstream exec
+    ▼
+leetcode.cn 隐藏测试
+```
+
+`problems/` 是解题代码和人工整理文档的真值源；`.cache/leetcode-cli/` 只是可重建的适配状态。任何直接操作上游缓存的流程都不能反过来覆盖已有 README 或正式解答。
+
+## 配置边界
+
+- 仓库跟踪 `config/leetcode.toml.example`；
+- 本机实际配置位于 `~/.leetcode/leetcode.toml`；
+- CLI 数据位于仓库 `.cache/leetcode-cli/`；
+- Cookie 只存在于 Chrome、本机配置或临时环境变量；
+- `.clangd` 当前使用 Apple Silicon Homebrew 的 `/opt/homebrew/opt/uthash/include`。
+
+## 语言扩展
+
+未来增加语言时沿用题目级目录：
+
+```text
+problems/0001-two-sum/
+├── c/
+├── cpp/
+├── rust/
+└── python/
+```
+
+每种语言应该拥有自己的：
+
+- 可提交解答文件；
+- 最小 Example 驱动；
+- 编译或运行脚本；
+- VS Code 任务；
+- 语言版本和警告策略。
+
+不要把 C 的 `test.c` 抽象成跨语言判题系统。语言扩展应共享目录和工作流概念，而不是共享一套复杂的自建判题协议。
+
+## Agent 扩展
+
+Agent 可以增加独立的训练记录，例如题号、日期、训练点、结果和复盘，但需要遵守：
+
+- 推荐题目不等于自动生成解答；
+- 分析代码不自动修改，除非用户明确要求；
+- 提交力扣和推送远端都是显式动作；
+- 训练记录不能包含 Cookie、账号令牌或浏览器数据。
