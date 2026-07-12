@@ -1,0 +1,43 @@
+# 0026. 删除有序数组中的重复项
+
+力扣中国站：[删除有序数组中的重复项](https://leetcode.cn/problems/remove-duplicates-from-sorted-array/)
+
+在有序数组中原地保留每个不同的值，并返回有效区间的新长度。
+
+## 官方 Examples
+
+1. `[1,1,2]` → 长度为 `2`，有效区间为 `[1,2]`
+2. `[0,0,1,1,1,2,2,3,3,4]` → 长度为 `5`，有效区间为 `[0,1,2,3,4]`
+
+本地 `test.c` 只应覆盖以上 2 个官方 Examples；隐藏测试由力扣提交负责。
+
+## 本阶段训练点
+
+- 使用 `int *nums` 和 `numsSize` 表示一维数组；
+- 用两个下标分别表示“正在读取的位置”和“下一个写入位置”；
+- 原地写入 `nums[writeIndex]`，不额外分配结果数组；
+- 分清数组容量、输入长度和函数返回的有效长度。
+
+## 基础用法
+
+通过下标读取和原地写入数组：
+
+```c
+int value = nums[readIndex];
+nums[writeIndex] = value;
+```
+
+`nums[i]` 等价于 `*(nums + i)`。只能访问 `[0, numsSize)`，返回值表示修改后数组前部有多少个元素有效。
+
+更完整的数组与指针说明见[第一阶段复习计划](../../docs/phase-1-c-foundations.md#1-一维数组与长度)。
+
+## 验证
+
+完成 `solution.c` 和官方 Example 驱动后运行：
+
+```sh
+./scripts/test-c 26
+./scripts/test-c --sanitize 26
+```
+
+当前状态：题面、C 模板和 2 个官方 Example 输入已拉取，等待练习。

@@ -19,6 +19,23 @@
 - 处理 `int *` 返回值与 `returnSize`；
 - 覆盖成功、分配失败和无结果路径的内存释放。
 
+## 基础用法
+
+`uthash` 的整数映射节点由键、业务数据和哈希句柄组成：
+
+```c
+struct NumberIndex
+{
+    int number;
+    int index;
+    UT_hash_handle hh;
+};
+```
+
+使用 `HASH_FIND_INT(table, &number, found)` 查找键，使用 `HASH_ADD_INT(table, number, entry)` 添加新节点。提前返回答案前，也需要遍历、删除并释放表内所有节点。
+
+完整的 `uthash` 基础说明见[第一阶段复习计划](../../docs/phase-1-c-foundations.md#6-uthash-整数键节点)。
+
 ## 验证
 
 ```sh

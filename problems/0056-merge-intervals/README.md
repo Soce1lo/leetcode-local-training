@@ -18,6 +18,18 @@
 - 处理 `int **`、`returnSize` 和 `returnColumnSizes`；
 - 分配、扩展和释放二维结果数组。
 
+## 基础用法
+
+`intervals` 是指针数组；`qsort` 传给比较函数的参数指向数组元素，因此需要多解引用一层：
+
+```c
+const int *interval = *(const int *const *)element;
+```
+
+返回结果时，行指针数组、每一行和 `returnColumnSizes` 分别拥有独立内存。任何中途失败路径都需要释放此前已经成功分配的部分。
+
+指针数组排序和二维返回值说明见[第一阶段复习计划](../../docs/phase-1-c-foundations.md#5-qsort-排序指针数组)。
+
 ## 验证
 
 ```sh

@@ -138,6 +138,7 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`
 
 ## 文档
 
+- [第一阶段复习计划：数组、`qsort`、结构体与 `uthash`](docs/phase-1-c-foundations.md)
 - [CLI 设计与命令边界](docs/cli.md)
 - [C 训练工作流](docs/c-workflow.md)
 - [架构与扩展边界](docs/architecture.md)
