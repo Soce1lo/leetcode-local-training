@@ -1,0 +1,212 @@
+{
+  "C: 常用算法头文件": {
+    "prefix": "cincludealgo",
+    "description": "常用算法题 C11 头文件",
+    "body": [
+      "#include <stdbool.h>",
+      "#include <limits.h>",
+      "#include <stddef.h>",
+      "#include <stdint.h>",
+      "#include <stdlib.h>",
+      "#include <string.h>"
+    ]
+  },
+  "C: qsort 整数升序比较器": {
+    "prefix": "cqsortasc",
+    "description": "安全的整数升序 qsort 比较器",
+    "body": [
+      "static int cmp_int_asc(const void *lhs, const void *rhs)",
+      "{",
+      "    int a = *(const int *)lhs;",
+      "    int b = *(const int *)rhs;",
+      "",
+      "    return (a > b) - (a < b);",
+      "}"
+    ]
+  },
+  "C: qsort 整数降序比较器": {
+    "prefix": "cqsortdesc",
+    "description": "安全的整数降序 qsort 比较器",
+    "body": [
+      "static int cmp_int_desc(const void *lhs, const void *rhs)",
+      "{",
+      "    int a = *(const int *)lhs;",
+      "    int b = *(const int *)rhs;",
+      "",
+      "    return (b > a) - (b < a);",
+      "}"
+    ]
+  },
+  "C: qsort 调用": {
+    "prefix": "cqsortcall",
+    "description": "按元素大小排序数组",
+    "body": [
+      "qsort(${1:values}, (size_t)${2:n}, sizeof(${1:values}[0]), ${3:cmp_int_asc});"
+    ]
+  },
+  "C: qsort 结构体双关键字比较器": {
+    "prefix": "cqsortstruct",
+    "description": "主键降序、次键升序的结构体 qsort 比较器",
+    "body": [
+      "static int cmp_${1:item}(const void *lhs, const void *rhs)",
+      "{",
+      "    const struct ${2:Item} *a = lhs;",
+      "    const struct ${2:Item} *b = rhs;",
+      "",
+      "    if (a->${3:primary} != b->${3:primary})",
+      "    {",
+      "        return (b->${3:primary} > a->${3:primary}) - (b->${3:primary} < a->${3:primary});",
+      "    }",
+      "    return (a->${4:secondary} > b->${4:secondary}) - (a->${4:secondary} < b->${4:secondary});",
+      "}"
+    ]
+  },
+  "C: qsort int 指针行比较器": {
+    "prefix": "cqsortrows",
+    "description": "按每行第一个整数升序排序 int **",
+    "body": [
+      "static int cmp_rows(const void *lhs, const void *rhs)",
+      "{",
+      "    const int *left_row = *(const int *const *)lhs;",
+      "    const int *right_row = *(const int *const *)rhs;",
+      "",
+      "    return (left_row[0] > right_row[0]) - (left_row[0] < right_row[0]);",
+      "}"
+    ]
+  },
+  "C: lower_bound": {
+    "prefix": "clowerbound",
+    "description": "返回有序整数数组中第一个不小于 target 的下标",
+    "body": [
+      "static size_t lower_bound_int(const int *a, size_t n, int target)",
+      "{",
+      "    size_t lo = 0;",
+      "    size_t hi = n;",
+      "",
+      "    while (lo < hi)",
+      "    {",
+      "        size_t mid = lo + (hi - lo) / 2;",
+      "        if (a[mid] < target)",
+      "        {",
+      "            lo = mid + 1;",
+      "        }",
+      "        else",
+      "        {",
+      "            hi = mid;",
+      "        }",
+      "    }",
+      "    return lo;",
+      "}"
+    ]
+  },
+  "C: upper_bound": {
+    "prefix": "cupperbound",
+    "description": "返回有序整数数组中第一个大于 target 的下标",
+    "body": [
+      "static size_t upper_bound_int(const int *a, size_t n, int target)",
+      "{",
+      "    size_t lo = 0;",
+      "    size_t hi = n;",
+      "",
+      "    while (lo < hi)",
+      "    {",
+      "        size_t mid = lo + (hi - lo) / 2;",
+      "        if (a[mid] <= target)",
+      "        {",
+      "            lo = mid + 1;",
+      "        }",
+      "        else",
+      "        {",
+      "            hi = mid;",
+      "        }",
+      "    }",
+      "    return lo;",
+      "}"
+    ]
+  },
+  "C: 一维前缀和": {
+    "prefix": "cprefixsum",
+    "description": "使用 calloc 构建 long long 前缀和数组",
+    "body": [
+      "long long *prefix = calloc(${1:n} + 1U, sizeof(*prefix));",
+      "if (prefix == NULL)",
+      "{",
+      "    ${2:return NULL;}",
+      "}",
+      "",
+      "for (size_t i = 0; i < ${1:n}; ++i)",
+      "{",
+      "    prefix[i + 1] = prefix[i] + ${3:a}[i];",
+      "}",
+      "${0}"
+    ]
+  },
+  "C: 安全 realloc": {
+    "prefix": "csaferealloc",
+    "description": "保留原指针的 realloc 模板",
+    "body": [
+      "${1:int} *expanded = realloc(${2:result}, (size_t)${3:new_capacity} * sizeof(*${2:result}));",
+      "if (expanded == NULL)",
+      "{",
+      "    free(${2:result});",
+      "    ${4:return NULL;}",
+      "}",
+      "${2:result} = expanded;",
+      "${0}"
+    ]
+  },
+  "C: uthash 整数键节点": {
+    "prefix": "cuhentry",
+    "description": "整数键和一个业务值的 uthash 节点定义",
+    "body": [
+      "#include \"uthash.h\"",
+      "",
+      "struct ${1:Entry}",
+      "{",
+      "    int ${2:key};",
+      "    int ${3:value};",
+      "    UT_hash_handle hh;",
+      "};"
+    ]
+  },
+  "C: uthash 整数键查找": {
+    "prefix": "cuhfind",
+    "description": "按整数键查找 uthash 节点",
+    "body": [
+      "struct ${1:Entry} *${2:found} = NULL;",
+      "HASH_FIND_INT(${3:table}, &${4:key}, ${2:found});"
+    ]
+  },
+  "C: uthash 添加整数键节点": {
+    "prefix": "cuhadd",
+    "description": "分配并添加整数键 uthash 节点；需要自行补充失败清理",
+    "body": [
+      "struct ${1:Entry} *${2:entry} = malloc(sizeof(*${2:entry}));",
+      "if (${2:entry} == NULL)",
+      "{",
+      "    ${3:/* 清理资源并返回 */}",
+      "}",
+      "${2:entry}->${4:key} = ${5:key_value};",
+      "${2:entry}->${6:value} = ${7:value};",
+      "HASH_ADD_INT(${8:table}, ${4:key}, ${2:entry});",
+      "${0}"
+    ]
+  },
+  "C: uthash 释放整张表": {
+    "prefix": "cuhfree",
+    "description": "安全删除并释放 uthash 的所有节点",
+    "body": [
+      "static void ${1:free_table}(struct ${2:Entry} **table)",
+      "{",
+      "    struct ${2:Entry} *entry = NULL;",
+      "    struct ${2:Entry} *temporary = NULL;",
+      "",
+      "    HASH_ITER(hh, *table, entry, temporary)",
+      "    {",
+      "        HASH_DEL(*table, entry);",
+      "        free(entry);",
+      "    }",
+      "}"
+    ]
+  }
+}

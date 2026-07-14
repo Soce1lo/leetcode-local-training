@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+source_file="$WORKSPACE_ROOT/config/vscode/c.json"
+snippet_dir="${VSCODE_USER_SNIPPETS_DIR:-$HOME/Library/Application Support/Code/User/snippets}"
+target_file="$snippet_dir/c.json"
+
+[[ -f "$source_file" ]] || die "找不到片段源文件：$source_file"
+mkdir -p "$snippet_dir"
+
+if [[ -f "$target_file" ]] && ! cmp -s "$source_file" "$target_file"; then
+    backup_file="$target_file.bak.$(date +%Y%m%d%H%M%S)"
+    cp "$target_file" "$backup_file"
+    printf '已备份原有全局 C 片段：%s\n' "$backup_file"
+fi
+
+install -m 0644 "$source_file" "$target_file"
+printf '已安装 VS Code 全局 C 代码片段：%s\n' "$target_file"

@@ -43,6 +43,15 @@ check_command Clangd clangd
 check_command LLDB lldb
 check_command 'VS Code CLI' code
 
+newline_output=""
+if newline_output="$("$SCRIPT_DIR/check-final-newline" 2>&1)"; then
+    printf '✓ %-18s %s\n' '源文件末尾换行' "$newline_output"
+else
+    printf '✗ %-18s 检查失败\n' '源文件末尾换行'
+    printf '%s\n' "$newline_output" >&2
+    failures=$((failures + 1))
+fi
+
 if [[ -x "$(brew --prefix 2>/dev/null)/bin/leetcode" ]]; then
     printf '✓ %-18s %s\n' 'LeetCode CLI' "$(brew --prefix)/bin/leetcode"
 else

@@ -52,8 +52,9 @@
 文档或脚本修改后运行：
 
 ```sh
-bash -n scripts/common.sh scripts/build-c scripts/test-c scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
-shellcheck -x scripts/common.sh scripts/build-c scripts/test-c scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+bash -n scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+shellcheck -x scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+./scripts/check-final-newline
 ./scripts/doctor
 ```
 
@@ -64,7 +65,7 @@ C 代码修改后还需运行目标题目的：
 ./scripts/test-c --sanitize <id>
 ```
 
-JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。
+JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。`solution.c`、`test.c` 和本地头文件必须以换行结束；VS Code 保存会自动补齐，`./scripts/check-final-newline` 负责硬性校验。
 
 ## Git 与发布
 

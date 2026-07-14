@@ -109,7 +109,33 @@ code problems/0056-merge-intervals/c/solution.c
 2. 更新题目 README 的 CN 链接、训练点和 Example；
 3. 运行普通测试；
 4. 运行 Sanitizer；
-5. 需要完整隐藏测试时再提交力扣。
+5. 运行 `./scripts/check-final-newline`，确保 C 源文件以换行结束；
+6. 需要完整隐藏测试时再提交力扣。
+
+## 编辑器与文件结尾
+
+工作区的 `.editorconfig` 和 `.vscode/settings.json` 会在保存时使用 LF，并自动补齐文件末尾换行。不要依赖编辑器提示：`./scripts/check-final-newline` 会扫描所有 C/C 头文件（包括尚未 Git 跟踪的练习文件）；发现任一文件缺少末尾换行时会返回非零。`./scripts/doctor` 也会执行同一检查。
+
+## 全局 VS Code 算法片段
+
+片段源文件位于 `config/vscode/c.json`。运行一次以下命令，会把它安装到 VS Code 的用户 C 片段目录，因此无论打开哪个工作区，只要当前文件语言是 C，都可输入前缀并按 Tab 展开：
+
+```sh
+make install-vscode-snippets
+```
+
+安装后若已打开 VS Code，执行 `Developer: Reload Window` 使片段立即刷新。重复安装时，脚本会先备份内容不同的全局 `c.json`。
+
+| 前缀 | 用途 |
+| --- | --- |
+| `cincludealgo` | 常用算法题头文件 |
+| `cqsortasc`、`cqsortdesc`、`cqsortcall` | 安全整数比较器与 `qsort` 调用 |
+| `cqsortstruct`、`cqsortrows` | 结构体双关键字与 `int **` 行排序 |
+| `clowerbound`、`cupperbound` | 有序数组边界二分 |
+| `cprefixsum`、`csaferealloc` | 前缀和与安全扩容 |
+| `cuhentry`、`cuhfind`、`cuhadd`、`cuhfree` | `uthash` 整数键节点、查找、添加和释放 |
+
+这些是通用算法片段，不包含 LeetCode 函数签名或 `test.c` 骨架。uthash 片段仍需要包含 `"uthash.h"`、处理分配失败，并遵守题目的内存所有权约定。
 
 ## 本地验证边界
 

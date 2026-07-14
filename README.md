@@ -82,7 +82,8 @@ leetcode submit 1
 .
 ├── AGENTS.md                    # Agent 协作、修改和验证规则
 ├── config/
-│   └── leetcode.toml.example   # 无密钥的 CLI 配置示例
+│   ├── leetcode.toml.example   # 无密钥的 CLI 配置示例
+│   └── vscode/c.json           # 可安装到 VS Code 全局的 C 算法片段
 ├── docs/
 │   ├── architecture.md         # 组件、数据流和扩展边界
 │   ├── c-workflow.md           # C 编译、测试与新增题目流程
@@ -99,7 +100,9 @@ leetcode submit 1
     ├── leetcode               # 工作区兼容 CLI、严格错误检测与认证验收
     ├── build-c                # C11 编译
     ├── test-c                 # Example 运行
-    └── doctor                 # 环境检查
+    ├── doctor                 # 环境与源文件末尾换行检查
+    ├── check-final-newline    # 检查 C/C 头文件以换行结束
+    └── install-vscode-snippets # 安装全局 C 算法片段
 ```
 
 `.cache/leetcode-cli/` 保存上游题库、模板和提交缓存；`problems/**/c/.build/` 保存本地二进制。两者都不会进入 Git。
@@ -113,6 +116,7 @@ leetcode submit 1
 
 make test PROBLEM=0056
 make sanitize PROBLEM=0056
+make check-final-newline
 ./scripts/doctor --online
 ```
 

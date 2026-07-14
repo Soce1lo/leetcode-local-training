@@ -4,6 +4,9 @@
     "--query-driver=/usr/bin/clang"
   ],
   "editor.formatOnSave": false,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.trimTrailingWhitespace": true,
   "files.associations": {
     "uthash.h": "c"
   }

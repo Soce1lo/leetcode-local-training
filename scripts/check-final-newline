@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/common.sh
+source "$SCRIPT_DIR/common.sh"
+
+failures=0
+checked=0
+
+usage() {
+    printf '用法：%s [文件 ...]\n' "$0"
+    printf '不传文件时，检查工作区内所有 C/C 头文件（包括未跟踪文件）。\n'
+}
+
+check_file() {
+    local file="$1"
+    local last_byte=""
+
+    [[ -f "$file" ]] || die "不是普通文件：$file"
+    [[ -s "$file" ]] || return 0
+
+    last_byte="$(LC_ALL=C tail -c 1 "$file" | od -An -tx1 | tr -d '[:space:]')"
+    checked=$((checked + 1))
+    if [[ "$last_byte" != "0a" ]]; then
+        printf '缺少文件末尾换行：%s\n' "${file#"$WORKSPACE_ROOT"/}" >&2
+        failures=$((failures + 1))
+    fi
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+if (($# > 0)); then
+    for input in "$@"; do
+        if [[ "$input" == /* ]]; then
+            check_file "$input"
+        else
+            check_file "$WORKSPACE_ROOT/$input"
+        fi
+    done
+else
+    while IFS= read -r -d '' file; do
+        check_file "$file"
+    done < <(
+        find "$WORKSPACE_ROOT" \
+            -type d \( -name .git -o -name .cache -o -name .build \) -prune -o \
+            -type f \( -name '*.c' -o -name '*.h' \) -print0
+    )
+fi
+
+if ((failures > 0)); then
+    printf '末尾换行检查失败：%d 个文件。\n' "$failures" >&2
+    exit 1
+fi
+
+printf '末尾换行检查通过：%d 个 C/C 头文件。\n' "$checked"
