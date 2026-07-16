@@ -4,6 +4,18 @@
 
 当前重点支持 C11、`qsort`、`uthash`、基础指针与动态内存；目录已经按“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
 
+## OpenCode
+
+OpenCode 从仓库根目录启动时会自动读取 `AGENTS.md`，并发现项目级 Skill `leetcode-local-training-workflow`。该 Skill 汇总了训练边界、CLI 分层、官方 Example 测试、真实验证和发布流程；`AGENTS.md` 会要求 Agent 在开始工作前通过原生 `skill` 工具加载它。
+
+验证发现结果：
+
+```sh
+opencode debug skill | rg -F '"name": "leetcode-local-training-workflow"'
+```
+
+Skill 本体位于 [`.opencode/skills/leetcode-local-training-workflow/`](.opencode/skills/leetcode-local-training-workflow/SKILL.md)，随仓库提交和分发，不依赖本机私有 Skill 目录。
+
 ## 工作流
 
 ```text
@@ -80,6 +92,8 @@ leetcode submit 1
 
 ```text
 .
+├── .opencode/skills/           # OpenCode 项目级协作 Skill
+│   └── leetcode-local-training-workflow/
 ├── AGENTS.md                    # Agent 协作、修改和验证规则
 ├── config/
 │   ├── leetcode.toml.example   # 无密钥的 CLI 配置示例
@@ -152,6 +166,7 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`
 - [架构与扩展边界](docs/architecture.md)
 - [常见问题](docs/troubleshooting.md)
 - [Agent 协作规则](AGENTS.md)
+- [OpenCode 协作 Skill](.opencode/skills/leetcode-local-training-workflow/SKILL.md)
 
 ## 明确边界
 

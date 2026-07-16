@@ -3,4 +3,5 @@
 /outputs/
 /test.plist
 /work/
+/.omo/run-continuation/
 problems/**/c/.build/

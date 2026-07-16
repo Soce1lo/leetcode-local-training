@@ -6,6 +6,12 @@
 - 先给结论和真实验证结果，再说明实现细节。
 - 不得把“命令看起来成功”当成验收；需要报告实际退出状态、测试数量或远端结果。
 
+## Agent Skill
+
+- OpenCode 进入本仓库后，先使用原生 `skill` 工具加载 `leetcode-local-training-workflow`。
+- Skill 位于 `.opencode/skills/leetcode-local-training-workflow/SKILL.md`；涉及题目、CLI、验证或发布时，按需读取其 `references/playbooks.md` 对应小节。
+- 如果 Skill 未出现在可用列表中，先运行 `opencode debug skill` 核对发现结果，不要绕过仓库规则继续操作。
+
 ## 仓库目标
 
 本仓库是个人 LeetCode 训练环境：力扣中国站负责题库与最终隐藏测试，本地负责 C11 编写、编译、官方 Example 测试和调试。Agent 可以推荐题目、分析代码、给出改进建议和整理进度，但不得默认自动解题。
