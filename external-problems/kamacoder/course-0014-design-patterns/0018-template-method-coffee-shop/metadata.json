@@ -1,0 +1,15 @@
+{
+  "source": "kamacoder",
+  "collection": "course-0014-design-patterns",
+  "course_id": 14,
+  "course_problem_index": 18,
+  "problem_id": 1087,
+  "lesson_id": 159,
+  "pattern": "template-method",
+  "title": "咖啡馆",
+  "url": "https://kamacoder.com/problempage.php?pid=1087&cid=14&lid=159",
+  "io_mode": "stdin-stdout",
+  "input_protocol": "read-until-eof",
+  "sample_count": 1,
+  "fetched_at": "2026-07-18"
+}

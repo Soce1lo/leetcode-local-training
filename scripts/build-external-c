@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/external-common.sh
+source "$SCRIPT_DIR/external-common.sh"
+
+sanitize=false
+problem_arg=""
+
+while (($#)); do
+    case "$1" in
+        --sanitize)
+            sanitize=true
+            ;;
+        -h|--help)
+            printf '用法：%s [--sanitize] <external-problems 下的题目目录或题目内文件>\n' "$0"
+            exit 0
+            ;;
+        *)
+            [[ -z "$problem_arg" ]] || external_die "只能指定一道外部题目"
+            problem_arg="$1"
+            ;;
+    esac
+    shift
+done
+
+[[ -n "$problem_arg" ]] || external_die "请指定外部题目"
+
+problem_dir="$(resolve_external_problem "$problem_arg")"
+c_dir="$problem_dir/c"
+source_file="$c_dir/main.c"
+build_dir="$c_dir/.build"
+binary="$build_dir/main-c"
+cc="${CC:-clang}"
+
+if [[ "$sanitize" == true ]]; then
+    binary="$build_dir/main-c-sanitize"
+fi
+
+command -v "$cc" >/dev/null 2>&1 || external_die "找不到 C 编译器：$cc"
+[[ -f "$source_file" ]] || external_die "缺少 ${source_file}；外部 C 题目需要包含 main 的完整程序"
+
+flags=(-std=c11 -Wall -Wextra -Wpedantic -g -O0)
+if [[ "$sanitize" == true ]]; then
+    flags+=("-fsanitize=address,undefined" -fno-omit-frame-pointer)
+fi
+
+mkdir -p "$build_dir"
+"$cc" "${flags[@]}" "$source_file" -o "$binary"
+printf '外部 C 题目编译通过：%s\n' "$binary"

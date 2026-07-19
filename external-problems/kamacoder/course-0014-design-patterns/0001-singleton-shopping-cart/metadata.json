@@ -1,0 +1,15 @@
+{
+  "source": "kamacoder",
+  "collection": "course-0014-design-patterns",
+  "course_id": 14,
+  "course_problem_index": 1,
+  "problem_id": 1074,
+  "lesson_id": 142,
+  "pattern": "singleton",
+  "title": "小明的购物车",
+  "url": "https://kamacoder.com/problempage.php?pid=1074&cid=14&lid=142",
+  "io_mode": "stdin-stdout",
+  "input_protocol": "read-until-eof",
+  "sample_count": 1,
+  "fetched_at": "2026-07-18"
+}

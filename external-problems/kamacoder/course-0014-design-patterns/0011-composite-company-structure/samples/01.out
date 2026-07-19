@@ -1,0 +1,10 @@
+Company Structure:
+MyCompany
+  HR
+    HRManager
+  Finance
+    AccountantA
+    AccountantB
+  IT
+    DeveloperA
+    DeveloperB
