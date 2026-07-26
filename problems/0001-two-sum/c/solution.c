@@ -2,41 +2,34 @@
 
 #include "uthash.h"
 
-struct NumberIndex
-{
+struct NumberIndex {
     int number;
     int index;
     UT_hash_handle hh;
 };
 
-static void freeNumberIndex(struct NumberIndex **table)
-{
+static void freeNumberIndex(struct NumberIndex **table) {
     struct NumberIndex *entry = NULL;
     struct NumberIndex *temporary = NULL;
 
-    HASH_ITER(hh, *table, entry, temporary)
-    {
+    HASH_ITER(hh, *table, entry, temporary) {
         HASH_DEL(*table, entry);
         free(entry);
     }
 }
 
-int *twoSum(int *nums, int numsSize, int target, int *returnSize)
-{
+int *twoSum(int *nums, int numsSize, int target, int *returnSize) {
     struct NumberIndex *table = NULL;
 
     *returnSize = 0;
-    for (int i = 0; i < numsSize; ++i)
-    {
+    for (int i = 0; i < numsSize; ++i) {
         int complement = target - nums[i];
         struct NumberIndex *found = NULL;
         HASH_FIND_INT(table, &complement, found);
 
-        if (found != NULL)
-        {
+        if (found != NULL) {
             int *answer = malloc(2U * sizeof(*answer));
-            if (answer == NULL)
-            {
+            if (answer == NULL) {
                 freeNumberIndex(&table);
                 return NULL;
             }
@@ -49,8 +42,7 @@ int *twoSum(int *nums, int numsSize, int target, int *returnSize)
         }
 
         struct NumberIndex *entry = malloc(sizeof(*entry));
-        if (entry == NULL)
-        {
+        if (entry == NULL) {
             freeNumberIndex(&table);
             return NULL;
         }

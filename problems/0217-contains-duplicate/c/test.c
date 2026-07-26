@@ -5,14 +5,12 @@
 
 #include "solution.c"
 
-static void runExample(int *nums, int numsSize, bool except)
-{
+static void runExample(int *nums, int numsSize, bool except) {
     bool answer = containsDuplicate(nums, numsSize);
     assert(answer == except);
 }
 
-int main(void)
-{
+int main(void) {
     int example1[] = {1, 2, 3, 1};
     int example2[] = {1, 2, 3, 4};
     int example3[] = {1, 1, 1, 3, 3, 4, 3, 2, 4, 2};

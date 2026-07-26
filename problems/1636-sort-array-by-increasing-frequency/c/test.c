@@ -4,22 +4,19 @@
 
 #include "solution.c"
 
-static void runExample(int *nums, int numsSize, const int *expected)
-{
+static void runExample(int *nums, int numsSize, const int *expected) {
     int returnSize = 0;
     int *actual = frequencySort(nums, numsSize, &returnSize);
 
     assert(actual != NULL);
     assert(returnSize == numsSize);
-    for (int i = 0; i < returnSize; ++i)
-    {
+    for (int i = 0; i < returnSize; ++i) {
         assert(actual[i] == expected[i]);
     }
     free(actual);
 }
 
-int main(void)
-{
+int main(void) {
     int example1[] = {1, 1, 2, 2, 2, 3};
     const int expected1[] = {3, 1, 1, 2, 2, 2};
     int example2[] = {2, 3, 1, 3, 2};

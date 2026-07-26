@@ -4,14 +4,11 @@
 
 #include "solution.c"
 
-static int countValue(const int *values, int valuesSize, int value)
-{
+static int countValue(const int *values, int valuesSize, int value) {
     int count = 0;
 
-    for (int i = 0; i < valuesSize; ++i)
-    {
-        if (values[i] == value)
-        {
+    for (int i = 0; i < valuesSize; ++i) {
+        if (values[i] == value) {
             ++count;
         }
     }
@@ -19,23 +16,20 @@ static int countValue(const int *values, int valuesSize, int value)
 }
 
 static void runExample(int *nums1, int nums1Size, int *nums2, int nums2Size, const int *expected,
-                       int expectedSize)
-{
+                       int expectedSize) {
     int returnSize = 0;
     int *actual = intersect(nums1, nums1Size, nums2, nums2Size, &returnSize);
 
     assert(actual != NULL);
     assert(returnSize == expectedSize);
-    for (int i = 0; i < expectedSize; ++i)
-    {
+    for (int i = 0; i < expectedSize; ++i) {
         assert(countValue(actual, returnSize, expected[i]) ==
                countValue(expected, expectedSize, expected[i]));
     }
     free(actual);
 }
 
-int main(void)
-{
+int main(void) {
     int example1Nums1[] = {1, 2, 2, 1};
     int example1Nums2[] = {2, 2};
     const int expected1[] = {2, 2};

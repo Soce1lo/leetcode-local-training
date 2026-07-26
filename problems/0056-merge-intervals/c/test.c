@@ -4,15 +4,13 @@
 
 #include "solution.c"
 
-static void runExample(int input[][2], int inputSize, const int expected[][2], int expectedSize)
-{
+static void runExample(int input[][2], int inputSize, const int expected[][2], int expectedSize) {
     int **intervals = malloc((size_t)inputSize * sizeof(*intervals));
     int *columnSizes = malloc((size_t)inputSize * sizeof(*columnSizes));
     assert(intervals != NULL);
     assert(columnSizes != NULL);
 
-    for (int i = 0; i < inputSize; ++i)
-    {
+    for (int i = 0; i < inputSize; ++i) {
         intervals[i] = input[i];
         columnSizes[i] = 2;
     }
@@ -23,8 +21,7 @@ static void runExample(int input[][2], int inputSize, const int expected[][2], i
 
     assert(actual != NULL);
     assert(returnSize == expectedSize);
-    for (int i = 0; i < returnSize; ++i)
-    {
+    for (int i = 0; i < returnSize; ++i) {
         assert(returnColumnSizes[i] == 2);
         assert(actual[i][0] == expected[i][0]);
         assert(actual[i][1] == expected[i][1]);
@@ -37,8 +34,7 @@ static void runExample(int input[][2], int inputSize, const int expected[][2], i
     free(intervals);
 }
 
-int main(void)
-{
+int main(void) {
     int example1[][2] = {{1, 3}, {2, 6}, {8, 10}, {15, 18}};
     const int expected1[][2] = {{1, 6}, {8, 10}, {15, 18}};
     int example2[][2] = {{1, 4}, {4, 5}};

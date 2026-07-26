@@ -4,6 +4,9 @@
     "--query-driver=/usr/bin/clang"
   ],
   "editor.formatOnSave": false,
+  "[c]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+  },
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,
   "files.trimTrailingWhitespace": true,

@@ -4,18 +4,15 @@
 #include "solution.c"
 
 static void runExample(int *nums1, int nums1Size, int m, int *nums2, int nums2Size, int n,
-                       const int *expected)
-{
+                       const int *expected) {
     merge(nums1, nums1Size, m, nums2, nums2Size, n);
 
-    for (int i = 0; i < nums1Size; ++i)
-    {
+    for (int i = 0; i < nums1Size; ++i) {
         assert(nums1[i] == expected[i]);
     }
 }
 
-int main(void)
-{
+int main(void) {
     int example1Nums1[] = {1, 2, 3, 0, 0, 0};
     int example1Nums2[] = {2, 5, 6};
     const int expected1[] = {1, 2, 2, 3, 5, 6};

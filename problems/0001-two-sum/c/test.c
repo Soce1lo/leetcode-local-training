@@ -4,8 +4,7 @@
 
 #include "solution.c"
 
-static void runExample(int *nums, int numsSize, int target, int first, int second)
-{
+static void runExample(int *nums, int numsSize, int target, int first, int second) {
     int returnSize = 0;
     int *answer = twoSum(nums, numsSize, target, &returnSize);
 
@@ -16,8 +15,7 @@ static void runExample(int *nums, int numsSize, int target, int first, int secon
     free(answer);
 }
 
-int main(void)
-{
+int main(void) {
     int example1[] = {2, 7, 11, 15};
     int example2[] = {3, 2, 4};
     int example3[] = {3, 3};

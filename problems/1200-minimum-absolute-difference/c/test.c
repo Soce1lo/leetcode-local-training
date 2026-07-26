@@ -4,18 +4,15 @@
 
 #include "solution.c"
 
-static void freeResult(int **result, int resultSize, int *columnSizes)
-{
-    for (int i = 0; i < resultSize; ++i)
-    {
+static void freeResult(int **result, int resultSize, int *columnSizes) {
+    for (int i = 0; i < resultSize; ++i) {
         free(result[i]);
     }
     free(result);
     free(columnSizes);
 }
 
-static void runExample(int *arr, int arrSize, const int expected[][2], int expectedSize)
-{
+static void runExample(int *arr, int arrSize, const int expected[][2], int expectedSize) {
     int returnSize = 0;
     int *returnColumnSizes = NULL;
     int **actual = minimumAbsDifference(arr, arrSize, &returnSize, &returnColumnSizes);
@@ -23,8 +20,7 @@ static void runExample(int *arr, int arrSize, const int expected[][2], int expec
     assert(actual != NULL);
     assert(returnColumnSizes != NULL);
     assert(returnSize == expectedSize);
-    for (int i = 0; i < returnSize; ++i)
-    {
+    for (int i = 0; i < returnSize; ++i) {
         assert(returnColumnSizes[i] == 2);
         assert(actual[i][0] == expected[i][0]);
         assert(actual[i][1] == expected[i][1]);
@@ -32,8 +28,7 @@ static void runExample(int *arr, int arrSize, const int expected[][2], int expec
     freeResult(actual, returnSize, returnColumnSizes);
 }
 
-int main(void)
-{
+int main(void) {
     int example1[] = {4, 2, 1, 3};
     const int expected1[][2] = {{1, 2}, {2, 3}, {3, 4}};
     int example2[] = {1, 3, 6, 10, 15};
