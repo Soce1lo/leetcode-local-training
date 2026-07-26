@@ -14,7 +14,7 @@
 
 ## 仓库目标
 
-本仓库是个人 LeetCode 训练环境：力扣中国站负责题库与最终隐藏测试，本地负责 C11 编写、编译、官方 Example 测试和调试。Agent 可以推荐题目、分析代码、给出改进建议和整理进度，但不得默认自动解题。
+本仓库是个人编程训练环境，包含两个相互独立的模块：`problems/` 保存 LeetCode 函数式题目，`external-problems/` 保存其他来源的标准输入/输出题目。各原题平台负责隐藏测试和最终判题，本地负责 C11 编写、编译、页面样例测试和调试。Agent 可以推荐题目、分析代码、给出改进建议和整理进度，但不得默认自动解题。
 
 ## 命令语义
 
@@ -33,6 +33,15 @@
 - `.cache/leetcode-cli/`、`problems/**/c/.build/` 和本机 Cookie 不得提交。
 - 不要把 `~/.leetcode/leetcode.toml` 复制进仓库；仓库只维护 `config/leetcode.toml.example`。
 - 不要修改无关 VS Code 用户配置或其他仓库文件。
+
+## 外部输入题目
+
+- 外部题目位于 `external-problems/<source>/<collection>/NNNN-slug/`，不得放入 `problems/`。
+- 外部 C 解答使用包含 `main` 的 `c/main.c`；样例使用成对的 `samples/NN.in` 与 `samples/NN.out`。
+- 外部题目只使用 `scripts/build-external-c` 和 `scripts/test-external-c`，不得调用 LeetCode CLI、缓存或提交命令。
+- 只保存原页面实际提供的样例，不生成或推测隐藏测试；没有明确解题授权时不要创建 `c/main.c`。
+- `metadata.json` 必须保留来源、原站编号、原始链接、输入协议和样例数量。
+- 付费或受限题面只用于用户获授权的本地训练；提交或推送前重新确认仓库可见性与内容授权，不得保存登录态或 Cookie。
 
 ## C 语言约束
 
@@ -58,8 +67,8 @@
 文档或脚本修改后运行：
 
 ```sh
-bash -n scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
-shellcheck -x scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+bash -n scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+shellcheck -x scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
 ./scripts/check-final-newline
 ./scripts/doctor
 ```
@@ -69,6 +78,13 @@ C 代码修改后还需运行目标题目的：
 ```sh
 ./scripts/test-c <id>
 ./scripts/test-c --sanitize <id>
+```
+
+外部 C 代码修改后运行：
+
+```sh
+./scripts/test-external-c <外部题目目录>
+./scripts/test-external-c --sanitize <外部题目目录>
 ```
 
 JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。`solution.c`、`test.c` 和本地头文件必须以换行结束；VS Code 保存会自动补齐，`./scripts/check-final-newline` 负责硬性校验。

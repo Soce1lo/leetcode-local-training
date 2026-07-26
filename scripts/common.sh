@@ -119,6 +119,7 @@ resolve_problem() {
     local candidate=""
     local current=""
     local padded=""
+    local problems_root=""
     local raw_id=""
     local matches=()
 
@@ -148,6 +149,9 @@ resolve_problem() {
     ((${#matches[@]} == 1)) || die "题目标识不唯一：$input"
     candidate="${matches[0]}"
     [[ -d "$candidate" ]] || die "题目目录不存在：$candidate"
+    problems_root="$(cd "$WORKSPACE_ROOT/problems" && pwd -P)"
+    candidate="$(cd "$candidate" && pwd -P)"
+    [[ "$candidate" == "$problems_root/"* ]] || die "题目不属于 LeetCode problems/：$input"
     printf '%s\n' "$candidate"
 }
 

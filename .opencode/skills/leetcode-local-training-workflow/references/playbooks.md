@@ -5,6 +5,7 @@
 - [进入仓库与任务分流](#进入仓库与任务分流)
 - [规划基础训练](#规划基础训练)
 - [拉取或新增题目](#拉取或新增题目)
+- [新增外部输入题目](#新增外部输入题目)
 - [实现或修改 solution.c](#实现或修改-solutionc)
 - [只补官方 Example 测试](#只补官方-example-测试)
 - [排查 CLI 与认证](#排查-cli-与认证)
@@ -31,6 +32,7 @@ git log -5 --oneline --decorate
 | 了解仓库、总结流程 | `AGENTS.md`、`README.md`、相关 docs | 只读总结 |
 | 推荐题目、规划复习 | `docs/phase-1-c-foundations.md`、现有题目目录 | 先规划；未要求时不生成解答 |
 | 拉题、新增题目 | `docs/cli.md`、`docs/c-workflow.md` | 可落盘题面与模板；不自动解题 |
+| 新增外部题目 | `docs/external-problems.md`、来源页面 | 放入 `external-problems/`；不自动解题或跨平台提交 |
 | 分析或 review 解答 | 目标 README、`solution.c`、`test.c` | 只读；未要求时不修复 |
 | 实现或修复解答 | 同上 | 只改明确题目并验证 |
 | 只补测试 | README、`examples.txt`、已有 `test.c` | 不改 `solution.c` |
@@ -73,6 +75,16 @@ git log -5 --oneline --decorate
 5. 更新题目 README，至少写 CN 链接、训练点、官方 Example 数量和验证命令。
 6. 运行普通测试、Sanitizer 和末尾换行检查。
 7. 如果自动认证已被真实探针证明确实不可用，可以用力扣中国站公开 GraphQL 只读接口获取公开题面、C 模板和 Examples，再按同一目录合同落盘。明确说明：GraphQL fallback 只解决公开内容拉取，不证明账号认证或提交能力。
+
+## 新增外部输入题目
+
+1. 先确认题目不是 LeetCode 函数式题目，并读取 `docs/external-problems.md`。
+2. 按 `external-problems/<source>/<collection>/NNNN-slug/` 建立目录，不放入 `problems/`。
+3. 保存 README、`metadata.json` 和页面实际提供的成对 `samples/NN.in` / `samples/NN.out`。
+4. 保留来源链接、原站编号、输入协议与获取日期，不保存 Cookie、登录态或浏览器数据。
+5. 没有明确解题授权时不创建 `c/main.c`；用户开始练习后，`main.c` 使用完整程序和标准输入输出合同。
+6. JSON 运行 `python3 -m json.tool`；已有解答时运行普通测试、Sanitizer 与末尾换行检查。
+7. 付费或受限内容提交、推送前，重新核对仓库可见性和授权范围。
 
 ## 实现或修改 solution.c
 
@@ -187,6 +199,7 @@ git log -5 --oneline --decorate
 | 修改类型 | 必需证据 |
 | --- | --- |
 | `solution.c` / `test.c` | `.clang-format` 检查、`./scripts/test-c <id>`、`./scripts/test-c --sanitize <id>`、末尾换行 |
+| 外部 `main.c` / 样例 | `.clang-format`、`./scripts/test-external-c <目录>`、`--sanitize`、末尾换行 |
 | Shell 脚本 | `bash -n`、`shellcheck -x`、相关功能验证、`./scripts/check-final-newline`、`./scripts/doctor` |
 | 文档 | `git diff --check`、仓库要求的脚本语法/ShellCheck/doctor 门禁、本地链接检查（若可用） |
 | JSON | `python3 -m json.tool <file>`，再执行对应安装或消费路径的验证 |
@@ -196,8 +209,8 @@ git log -5 --oneline --decorate
 仓库当前列出的完整 Shell 门禁为：
 
 ```sh
-bash -n scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
-shellcheck -x scripts/common.sh scripts/build-c scripts/test-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+bash -n scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+shellcheck -x scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
 ./scripts/check-final-newline
 ./scripts/doctor
 ```

@@ -1,8 +1,8 @@
-# LeetCode Local Training Workspace
+# Local Programming Training Workspace
 
-一个面向个人训练的本地 LeetCode 工作区：力扣中国站负责题库和最终判题，VS Code、Clang 与本地脚本负责 C 语言编写、编译、Example 验证和调试。
+一个面向个人训练的本地编程工作区：`problems/` 负责 LeetCode 函数式题目，`external-problems/` 负责 LeetCode 之外的标准输入/输出题目。VS Code、Clang 与两套独立脚本负责 C 语言编写、编译、页面样例验证和调试。
 
-当前重点支持 C11、`qsort`、`uthash`、基础指针与动态内存；目录已经按“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
+当前重点支持 C11、`qsort`、`uthash`、基础指针、动态内存和设计模式练习；目录按“来源 → 集合 → 题目 → 语言”或“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
 
 ## OpenCode
 
@@ -19,16 +19,14 @@ Skill 本体位于 [`.opencode/skills/leetcode-local-training-workflow/`](.openc
 ## 工作流
 
 ```text
-leetcode.cn 获取题目
-        ↓
-problems/NNNN-slug/c/solution.c 编写代码
-        ↓
-Clang C11 + Example + Sanitizer 本地验证
-        ↓
-同步到 CLI 缓存并提交力扣隐藏测试
-        ↓
-根据 Accepted / Failed 结果继续迭代
+LeetCode：
+leetcode.cn → problems/ → build-c / test-c → scripts/leetcode submit
+
+外部题目：
+原题平台 → external-problems/ → build-external-c / test-external-c → 原题平台判题
 ```
+
+两条链路只共享编辑器和 C11 编译规则，不共享目录、源码合同、样例驱动、缓存或提交命令。
 
 ## 先理解两层 CLI
 
@@ -102,7 +100,16 @@ leetcode submit 1
 │   ├── architecture.md         # 组件、数据流和扩展边界
 │   ├── c-workflow.md           # C 编译、测试与新增题目流程
 │   ├── cli.md                  # 兼容层与上游原生命令
+│   ├── external-problems.md    # 外部标准输入/输出题目工作流
 │   └── troubleshooting.md      # 常见问题
+├── external-problems/
+│   └── kamacoder/
+│       └── course-0014-design-patterns/
+│           └── 0001-singleton-shopping-cart/
+│               ├── README.md
+│               ├── metadata.json
+│               ├── samples/   # 成对的 NN.in / NN.out
+│               └── c/         # 包含 main 的完整程序
 ├── problems/
 │   └── 0001-two-sum/
 │       ├── README.md           # 题目摘要、Examples 和训练点
@@ -114,22 +121,31 @@ leetcode submit 1
     ├── leetcode               # 工作区兼容 CLI、严格错误检测与认证验收
     ├── build-c                # C11 编译
     ├── test-c                 # Example 运行
+    ├── build-external-c       # 外部题目完整 C 程序编译
+    ├── test-external-c        # 外部题目 stdin/stdout 样例比较
     ├── doctor                 # 环境与源文件末尾换行检查
     ├── check-final-newline    # 检查 C/C 头文件以换行结束
     └── install-vscode-snippets # 安装全局 C 算法片段
 ```
 
-`.cache/leetcode-cli/` 保存上游题库、模板和提交缓存；`problems/**/c/.build/` 保存本地二进制。两者都不会进入 Git。
+`.cache/leetcode-cli/` 保存 LeetCode 上游题库、模板和提交缓存；两类题目的 `c/.build/` 都只保存本地二进制与实际输出，不会进入 Git。
 
 ## 本地验证
+
+外部题目的命令在对应目录创建 `c/main.c` 后使用；卡码网课程 14 的 23 道题均已保存网页原文、页面样例和可离线编译的 C11 最小框架，框架尚未实现解答。
 
 ```sh
 ./scripts/build-c 1
 ./scripts/test-c 1
 ./scripts/test-c --sanitize 1
 
+./scripts/build-external-c external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
+./scripts/test-external-c external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
+./scripts/test-external-c --sanitize external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
+
 make test PROBLEM=0056
 make sanitize PROBLEM=0056
+make external-test EXTERNAL_PROBLEM=external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
 make check-final-newline
 ./scripts/doctor --online
 ```
@@ -140,7 +156,7 @@ make check-final-newline
 -std=c11 -Wall -Wextra -Wpedantic -g -O0
 ```
 
-Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`test.c` 只是每道题的显式 Example 驱动，不是通用判题框架。详见 [C 训练工作流](docs/c-workflow.md)。
+Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。LeetCode 的 `test.c` 是函数式 Example 驱动；外部题目则把 `samples/*.in` 重定向给完整程序并比较 `samples/*.out`。详见 [C 训练工作流](docs/c-workflow.md)和[外部输入题目工作流](docs/external-problems.md)。
 
 ## VS Code
 
@@ -158,11 +174,18 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`
 | [0001. Two Sum](problems/0001-two-sum/README.md) | `uthash`、动态内存、返回数组 | 3/3 Examples + Sanitizer 通过 |
 | [0056. Merge Intervals](problems/0056-merge-intervals/README.md) | `qsort`、二级指针、二维结果 | 2/2 Examples + Sanitizer 通过 |
 
+外部题目：
+
+| 来源 | 题目 | 训练点 | 本地状态 |
+| --- | --- | --- | --- |
+| 卡码网课程 14 | [设计模式 23 题](external-problems/kamacoder/course-0014-design-patterns/README.md) | 23 种 GoF 设计模式、标准输入输出 | 23/23 网页题面、页面样例与 C11 最小框架已就绪；尚未实现解答 |
+
 ## 文档
 
 - [第一阶段复习计划：数组、`qsort`、结构体与 `uthash`](docs/phase-1-c-foundations.md)
 - [CLI 设计与命令边界](docs/cli.md)
 - [C 训练工作流](docs/c-workflow.md)
+- [外部输入题目工作流](docs/external-problems.md)
 - [架构与扩展边界](docs/architecture.md)
 - [常见问题](docs/troubleshooting.md)
 - [Agent 协作规则](AGENTS.md)
@@ -177,4 +200,4 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。`
 - AI 自动解题；
 - Web UI 或在线服务。
 
-本地只验证 LeetCode 官方 Examples。隐藏测试与 Accepted / Failed 最终结论始终由力扣提交负责。
+本地只验证原题页面实际提供的样例。LeetCode 隐藏测试由力扣负责，外部题目隐藏测试由各自原题平台负责；两者都不在本地模拟。
