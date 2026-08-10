@@ -5,3 +5,5 @@ CompileFlags:
     - -Wextra
     - -Wpedantic
     - -I/opt/homebrew/opt/uthash/include
+    - -include
+    - uthash.h

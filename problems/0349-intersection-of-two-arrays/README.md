@@ -49,4 +49,4 @@ HASH_FIND_INT(table, &number, found);
 ./scripts/test-c --sanitize 349
 ```
 
-当前状态：题面、C 模板和 2 个官方 Example 输入已拉取，等待练习。
+当前状态：解答已完成；2/2 官方 Examples 和 Sanitizer 已通过。需要复盘时可重新实现，Git 历史保留当前版本。

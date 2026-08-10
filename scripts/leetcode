@@ -8,7 +8,7 @@ source "$SCRIPT_DIR/common.sh"
 
 UPSTREAM="$(leetcode_upstream_path)"
 
-STATE_CODE="$WORKSPACE_ROOT/.cache/leetcode-cli/code"
+STATE_CODE="${LEETCODE_STATE_CODE:-$WORKSPACE_ROOT/.cache/leetcode-cli/code}"
 
 usage() {
     cat <<'EOF'
@@ -19,10 +19,10 @@ usage() {
   leetcode submit [id|路径]          提交 solution.c；题目目录内可省略参数
   leetcode auth-check [id]           用真实题目请求验证在线认证；默认题号 1
   leetcode doctor [--online]         检查本地环境，可选真实在线认证
-  leetcode upstream <args...>        直接调用上游 leetcode-cli
+  leetcode upstream <args...>        直接调用上游 leetcode-cli（exec 除外）
 
 Homebrew 上游原生命令：pick/edit/test/exec。
-未识别的命令会原样转发；直接 exec 会提交缓存文件，请优先使用 submit。
+未识别的命令会原样转发；直接 exec 被禁止，真实提交只能使用 submit。
 EOF
 }
 
@@ -82,25 +82,62 @@ submit_problem() {
     local base=""
     local padded=""
     local id=""
-    local slug=""
     local source_file=""
     local remote_file=""
+    local snapshot=""
+    local cache_tmp=""
+    local snapshot_sha=""
+    local cache_sha=""
+    local cache_candidates=()
 
     validate_leetcode_auth_configuration
     problem_dir="$(resolve_problem "${1:-.}")"
     base="$(basename "$problem_dir")"
     padded="${base%%-*}"
     id=$((10#$padded))
-    slug="${base#*-}"
     source_file="$problem_dir/c/solution.c"
-    remote_file="$STATE_CODE/$id-$slug.solution.c"
 
     [[ -f "$source_file" ]] || die "缺少 $source_file"
-    [[ -d "$(dirname "$remote_file")" ]] || die "找不到 CLI 题目缓存；请先运行 leetcode show $id"
+    [[ -d "$STATE_CODE" ]] || die "找不到 CLI 题目缓存；请先运行 leetcode show $id"
 
-    cp "$source_file" "$remote_file"
+    shopt -s nullglob
+    cache_candidates=("$STATE_CODE/$id-"*.solution.c)
+    shopt -u nullglob
+    ((${#cache_candidates[@]} == 1)) ||
+        die "题号 $id 需要唯一缓存文件，实际找到 ${#cache_candidates[@]} 个；请重新运行 leetcode show $id"
+    remote_file="${cache_candidates[0]}"
+
+    snapshot="$(mktemp "${TMPDIR:-/tmp}/leetcode-submit-$id.XXXXXX.c")"
+    trap '[[ -z "$snapshot" ]] || rm -f -- "$snapshot"; [[ -z "$cache_tmp" ]] || rm -f -- "$cache_tmp"' RETURN
+    cp "$source_file" "$snapshot"
+
+    "$SCRIPT_DIR/check-leetcode-c-compat" "$snapshot"
+    snapshot_sha="$(shasum -a 256 "$snapshot" | awk '{print $1}')"
+
+    printf '提交前运行本地 Example 与 Sanitizer：%s\n' "$base"
+    "$SCRIPT_DIR/test-c" "$problem_dir"
+    "$SCRIPT_DIR/test-c" --sanitize "$problem_dir"
+    cmp -s "$snapshot" "$source_file" || die "本地测试期间 solution.c 已发生变化；未提交，请重新执行"
+
+    cache_tmp="$(mktemp "$STATE_CODE/.submission-$id.XXXXXX")"
+    cp "$snapshot" "$cache_tmp"
+    mv -f "$cache_tmp" "$remote_file"
+    cache_tmp=""
+
+    cmp -s "$snapshot" "$remote_file" || die "正式源码与 CLI 缓存不一致；未提交"
+    cache_sha="$(shasum -a 256 "$remote_file" | awk '{print $1}')"
+    [[ "$snapshot_sha" == "$cache_sha" ]] || die "正式源码与 CLI 缓存哈希不一致；未提交"
+
+    printf '提交源码：%s\n' "$source_file"
+    printf 'CLI 缓存：%s\n' "$remote_file"
+    printf 'SHA-256：%s\n' "$snapshot_sha"
+    printf 'EXACT_MATCH: yes\n'
     printf '正在提交 %s（C11）...\n' "$base"
     run_leetcode_upstream_strict "$UPSTREAM" exec "$id" || die "上游提交失败"
+
+    if ! cmp -s "$snapshot" "$source_file"; then
+        printf '警告：在线提交期间本地 solution.c 发生了变化；本次提交仍对应上述 SHA-256 快照。\n' >&2
+    fi
 }
 
 check_auth() {
@@ -129,6 +166,9 @@ case "$command_name" in
     submit)
         submit_problem "$@"
         ;;
+    exec)
+        die "禁止直接 exec；请使用 ./scripts/leetcode submit <id>"
+        ;;
     auth-check)
         check_auth "$@"
         ;;
@@ -136,6 +176,7 @@ case "$command_name" in
         "$SCRIPT_DIR/doctor" "$@"
         ;;
     upstream)
+        [[ "${1:-}" != exec ]] || die "禁止通过 upstream exec 提交；请使用 ./scripts/leetcode submit <id>"
         run_leetcode_upstream_strict "$UPSTREAM" "$@"
         ;;
     help|-h|--help)

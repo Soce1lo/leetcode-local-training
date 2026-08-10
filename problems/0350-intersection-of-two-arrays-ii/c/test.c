@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <uthash.h>
+
 #include "solution.c"
 
 static int countValue(const int *values, int valuesSize, int value) {

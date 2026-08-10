@@ -22,7 +22,7 @@
 - `leetcode show <id>` 和 `leetcode submit` 是本仓库定义的兼容命令。
 - Homebrew 上游原生命令是 `pick/edit/test/exec`。
 - 调用上游时使用 `leetcode upstream ...` 或绝对路径 `/opt/homebrew/bin/leetcode`。
-- 不要直接用原生 `exec` 提交，除非已经确认 `.cache/leetcode-cli/code/` 与 `problems/.../c/solution.c` 完全同步。
+- 兼容层禁止直接使用原生 `exec`；真实提交统一走 `./scripts/leetcode submit`，由它完成平台兼容检查、本地测试、快照哈希和缓存逐字节校验。
 - 上游原生 `test` 是在线解释执行，不代替本地 Clang 与 Sanitizer。
 
 ## 文件边界
@@ -49,7 +49,7 @@
 - 必须通过 `-Wall -Wextra -Wpedantic`。
 - 涉及动态内存时同时运行 AddressSanitizer 与 UndefinedBehaviorSanitizer。
 - `qsort` 比较函数不要通过直接相减比较可能溢出的整数。
-- 使用 `uthash` 时包含 `"uthash.h"`，本地头文件由 Homebrew 提供。
+- 使用 `uthash` 时由本地 `test.c` 包含 `<uthash.h>`；正式 `solution.c` 不得引用本机头文件，以保持为 LeetCode 可直接运行的提交源码。
 - LeetCode 返回值、`returnSize`、`returnColumnSizes` 和内存所有权必须与题目签名一致。
 
 ## 新增题目
@@ -67,10 +67,11 @@
 文档或脚本修改后运行：
 
 ```sh
-bash -n scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
-shellcheck -x scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode
+bash -n scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/check-leetcode-c-compat scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode tests/fixtures/fake-leetcode tests/test-leetcode-submit.sh
+shellcheck -x scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/check-leetcode-c-compat scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode tests/fixtures/fake-leetcode tests/test-leetcode-submit.sh
 ./scripts/check-final-newline
 ./scripts/doctor
+./tests/test-leetcode-submit.sh
 ```
 
 C 代码修改后还需运行目标题目的：

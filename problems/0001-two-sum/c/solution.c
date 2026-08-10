@@ -1,7 +1,5 @@
 #include <stdlib.h>
 
-#include "uthash.h"
-
 struct NumberIndex {
     int number;
     int index;

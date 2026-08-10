@@ -69,7 +69,7 @@ code problems/NNNN-slug/c/solution.c
 leetcode submit <id>
 ```
 
-兼容层会先把正式 `solution.c` 同步到缓存，再调用上游提交。
+兼容层会先检查平台兼容性，运行普通测试和 Sanitizer，冻结正式 `solution.c`，再用 `cmp` 与 SHA-256 确认缓存逐字节一致。看到 `EXACT_MATCH: yes` 后才会调用上游提交。
 
 ## 缺少 `uthash.h`
 
@@ -78,6 +78,10 @@ brew install uthash
 brew --prefix uthash
 ./scripts/doctor
 ```
+
+`uthash.h` 只由本地 `test.c` 通过 `#include <uthash.h>` 加载；正式 `solution.c` 不要引用它。否则 `leetcode submit` 会在联网前拒绝提交。
+
+如果刚更新 `.clangd` 后，已打开的 `solution.c` 仍提示 `UT_hash_handle` 或 `HASH_*` 未定义，请在 VS Code 命令面板执行 `clangd: Restart language server`，再重新打开该文件。工作区会通过 `.clangd` 预加载 Homebrew 的 `uthash.h`；无需把本机 include 加回正式提交源码。
 
 ## 缺少 `test.c`
 

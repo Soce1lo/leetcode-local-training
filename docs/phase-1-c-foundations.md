@@ -167,8 +167,6 @@ static int compareRows(const void *left, const void *right)
 一个最小的整数键哈希节点需要包含键、业务数据和 `UT_hash_handle`：
 
 ```c
-#include "uthash.h"
-
 struct NumberEntry
 {
     int number;
@@ -176,6 +174,8 @@ struct NumberEntry
     UT_hash_handle hh;
 };
 ```
+
+正式 `solution.c` 不显式包含本机 `uthash.h`；本地 `test.c` 在包含 `solution.c` 前加载该头文件，使本地编译入口与 LeetCode 提交源码保持分离。
 
 `number` 是键，`count` 是与键关联的数据，`hh` 由 `uthash` 管理。
 

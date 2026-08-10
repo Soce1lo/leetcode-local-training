@@ -16,6 +16,7 @@ problems/NNNN-slug/
 - 保持 LeetCode C 模板的函数签名；
 - 不包含 `main`；
 - 不包含本地断言、交互输入或调试输出；
+- 只引用 C 标准头文件，不引用 Homebrew 或仓库本地头文件；
 - 可以直接由兼容层同步并提交；
 - 返回数组、二维数组和长度字段遵循题目要求的内存所有权。
 
@@ -26,6 +27,7 @@ problems/NNNN-slug/
 - 只实现题面中的官方 Examples；
 - 对返回值、长度和关键内容使用显式断言；
 - 释放测试驱动和解答分配的内存。
+- 需要 `uthash` 时由 `test.c` 包含 `<uthash.h>`，模拟 LeetCode 评测环境提供的能力。
 
 ### `examples.txt`
 
@@ -81,10 +83,13 @@ brew install uthash
 brew --prefix uthash
 ```
 
-代码使用：
+`.clangd` 会预加载该头文件，使不显式包含 `uthash.h` 的正式 `solution.c` 在编辑器中仍能获得正确诊断和补全。
+
+正式解答直接使用 `uthash` 类型和宏，不在 `solution.c` 中引用本机头文件；本地驱动在包含解答前加载头文件：
 
 ```c
-#include "uthash.h"
+#include <uthash.h>
+#include "solution.c"
 ```
 
 训练时需要关注：
@@ -135,7 +140,7 @@ make install-vscode-snippets
 | `cprefixsum`、`csaferealloc` | 前缀和与安全扩容 |
 | `cuhentry`、`cuhfind`、`cuhadd`、`cuhfree` | `uthash` 整数键节点、查找、添加和释放 |
 
-这些是通用算法片段，不包含 LeetCode 函数签名或 `test.c` 骨架。uthash 片段仍需要包含 `"uthash.h"`、处理分配失败，并遵守题目的内存所有权约定。
+这些是通用算法片段，不包含 LeetCode 函数签名或 `test.c` 骨架。uthash 片段需要本地 `test.c` 提供 `<uthash.h>`，同时处理分配失败并遵守题目的内存所有权约定。
 
 ## 本地验证边界
 

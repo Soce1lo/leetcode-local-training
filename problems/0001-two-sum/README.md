@@ -43,4 +43,4 @@ make test PROBLEM=1
 make sanitize PROBLEM=1
 ```
 
-当前状态：3/3 Examples 通过，AddressSanitizer 与 UndefinedBehaviorSanitizer 通过。
+当前状态：仓库初始实现的 3/3 Examples、AddressSanitizer 与 UndefinedBehaviorSanitizer 已通过；训练计划仍将本题作为独立重新实现题，不把初始代码视为已练习。

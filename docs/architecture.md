@@ -29,15 +29,16 @@ problems/.../c/.build/        临时构建层，Git 忽略
 
 提交方向：
 problems/.../c/solution.c
+    │ 平台兼容检查 + Example/Sanitizer + 冻结快照
     │ scripts/leetcode submit
     ▼
-.cache/leetcode-cli/code/
+.cache/leetcode-cli/code/      与快照 cmp/SHA-256 一致
     │ upstream exec
     ▼
 leetcode.cn 隐藏测试
 ```
 
-`problems/` 是解题代码和人工整理文档的真值源；`.cache/leetcode-cli/` 只是可重建的适配状态。任何直接操作上游缓存的流程都不能反过来覆盖已有 README 或正式解答。
+`problems/` 是解题代码和人工整理文档的真值源；`.cache/leetcode-cli/` 只是可重建的适配状态。提交时只把已经通过本地门禁的冻结快照写入唯一缓存文件，任何直接操作上游缓存的流程都不能反过来覆盖已有 README 或正式解答。
 
 外部题目使用另一条独立数据流：
 

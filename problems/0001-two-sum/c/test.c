@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <uthash.h>
+
 #include "solution.c"
 
 static void runExample(int *nums, int numsSize, int target, int first, int second) {

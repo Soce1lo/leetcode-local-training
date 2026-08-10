@@ -58,9 +58,12 @@ type -a leetcode
 内部流程：
 
 1. 根据题号、题目目录或题内文件定位 `problems/NNNN-slug/`；
-2. 把正式 `c/solution.c` 复制到上游缓存；
-3. 调用上游 `exec <id>`；
-4. 输出力扣在线判题结果。
+2. 确认题号只对应一个现有上游缓存文件；
+3. 冻结正式 `c/solution.c` 快照，并拒绝本机或非标准头文件；
+4. 对同一源码运行普通 Example 与 Sanitizer；
+5. 将已验证快照原子写入缓存，用 `cmp` 与 SHA-256 双重确认一致；
+6. 输出源码、缓存和哈希后调用上游 `exec <id>`；
+7. 输出力扣在线判题结果。
 
 不传参数时，当前目录必须位于某个题目目录内部。
 
@@ -71,7 +74,7 @@ type -a leetcode
 | `pick <id>` | 获取并打印题面 | 不创建规范 `problems/` 目录 |
 | `edit --lang c <id>` | 生成或编辑缓存代码 | 写入 `.cache/leetcode-cli/code/`，不更新正式解题文件 |
 | `test <id>` | 调用力扣在线解释执行 | 不是本地 Clang 编译，也不运行 Sanitizer |
-| `exec <id>` | 提交缓存代码 | 可能提交旧模板或旧解答 |
+| `exec <id>` | 提交缓存代码 | 兼容层禁止直接调用；必须改用 `submit` |
 | `list/stat/data` | 查询题库、统计或缓存 | 可以直接使用，不修改正式解题文件 |
 
 推荐安全调用：
@@ -82,11 +85,13 @@ leetcode upstream stat
 leetcode upstream pick 1
 ```
 
-不建议绕过兼容层直接提交：
+不要绕过兼容层直接提交：
 
 ```sh
 /opt/homebrew/bin/leetcode exec 1
 ```
+
+`./scripts/leetcode exec` 与 `./scripts/leetcode upstream exec` 都会失败；绝对路径调用上游不受仓库脚本控制，因此工作流中不得使用。
 
 ## CN 站点与登录
 
@@ -137,5 +142,7 @@ make test PROBLEM=<id>
 make sanitize PROBLEM=<id>
 leetcode submit <id>
 ```
+
+成功进入上游前还会输出 `LEETCODE_C_COMPAT_OK`、两个本地测试结果、提交快照 SHA-256 和 `EXACT_MATCH: yes`。任一门禁失败都不会产生在线提交。
 
 其中 `show/submit` 不是 Homebrew 上游原生命令。在线提交会产生真实提交记录，只有用户明确授权时才执行。

@@ -4,6 +4,8 @@
 
 当前重点支持 C11、`qsort`、`uthash`、基础指针、动态内存和设计模式练习；目录按“来源 → 集合 → 题目 → 语言”或“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
 
+准备断网训练时，从[第一阶段后五题离线入口](OFFLINE-PRACTICE.md)开始；设计模式副线从[重点 C 实作离线入口](external-problems/kamacoder/course-0014-design-patterns/FOCUS-PRACTICE.md)开始。两组题目的题面、页面样例、C 框架和验证命令均已保存在仓库中。
+
 ## OpenCode
 
 OpenCode 从仓库根目录启动时会自动读取 `AGENTS.md`，并发现项目级 Skill `leetcode-local-training-workflow`。该 Skill 汇总了训练边界、CLI 分层、官方 Example 测试、真实验证和发布流程；`AGENTS.md` 会要求 Agent 在开始工作前通过原生 `skill` 工具加载它。
@@ -182,6 +184,8 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。L
 
 ## 文档
 
+- [第一阶段后五题离线入口](OFFLINE-PRACTICE.md)
+- [设计模式重点 C 实作离线入口](external-problems/kamacoder/course-0014-design-patterns/FOCUS-PRACTICE.md)
 - [第一阶段复习计划：数组、`qsort`、结构体与 `uthash`](docs/phase-1-c-foundations.md)
 - [CLI 设计与命令边界](docs/cli.md)
 - [C 训练工作流](docs/c-workflow.md)

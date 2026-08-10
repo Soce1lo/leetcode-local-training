@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    printf '用法：%s <solution.c>\n' "$0"
+}
+
+if (($# != 1)); then
+    usage >&2
+    exit 2
+fi
+
+source_file="$1"
+[[ -f "$source_file" ]] || {
+    printf '错误：找不到待提交源码：%s\n' "$source_file" >&2
+    exit 1
+}
+
+allowed_headers=' assert.h complex.h ctype.h errno.h fenv.h float.h inttypes.h iso646.h limits.h locale.h math.h setjmp.h signal.h stdalign.h stdarg.h stdatomic.h stdbool.h stddef.h stdint.h stdio.h stdlib.h stdnoreturn.h string.h tgmath.h threads.h time.h uchar.h wchar.h wctype.h '
+include_count=0
+failed=false
+
+while IFS= read -r include_line; do
+    [[ -n "$include_line" ]] || continue
+    line_number="${include_line%%:*}"
+    directive="${include_line#*:}"
+    parsed="$(printf '%s\n' "$directive" | sed -E 's/^[[:space:]]*#[[:space:]]*include[[:space:]]*([<"])([^>"]+)[>"].*$/\1|\2/')"
+
+    if [[ "$parsed" != *'|'* ]]; then
+        printf '错误：%s:%s 使用了无法静态确认的 include；提交源码只允许直接引用 C 标准头文件。\n' \
+            "$source_file" "$line_number" >&2
+        failed=true
+        continue
+    fi
+
+    delimiter="${parsed%%|*}"
+    header="${parsed#*|}"
+    ((include_count += 1))
+
+    if [[ "$delimiter" != '<' ]]; then
+        printf '错误：%s:%s 引用了本机或相对头文件 "%s"；请把本地测试依赖放到 test.c。\n' \
+            "$source_file" "$line_number" "$header" >&2
+        failed=true
+        continue
+    fi
+
+    case "$allowed_headers" in
+        *" $header "*) ;;
+        *)
+            printf '错误：%s:%s 的 <%s> 不在 C 标准头文件白名单中，无法确认 LeetCode 可用。\n' \
+                "$source_file" "$line_number" "$header" >&2
+            failed=true
+            ;;
+    esac
+done < <(LC_ALL=C grep -nE '^[[:space:]]*#[[:space:]]*include([[:space:]]|$)' "$source_file" || true)
+
+if [[ "$failed" == true ]]; then
+    exit 1
+fi
+
+printf 'LEETCODE_C_COMPAT_OK: %s (%d includes)\n' "$source_file" "$include_count"

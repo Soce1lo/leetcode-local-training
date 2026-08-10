@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+case "${1:-}" in
+    exec)
+        [[ $# == 2 ]] || {
+            printf 'fake upstream: exec 参数错误\n' >&2
+            exit 2
+        }
+        [[ -n "${FAKE_EXPECTED_SOURCE:-}" && -n "${FAKE_CACHE_FILE:-}" && -n "${FAKE_MARKER:-}" ]] || {
+            printf 'fake upstream: 缺少测试环境变量\n' >&2
+            exit 2
+        }
+        cmp -s "$FAKE_EXPECTED_SOURCE" "$FAKE_CACHE_FILE" || {
+            printf 'fake upstream: 缓存与正式源码不一致\n' >&2
+            exit 1
+        }
+        : >"$FAKE_MARKER"
+        printf 'FAKE_EXEC_OK: %s\n' "$2"
+        ;;
+    --version)
+        printf 'fake leetcode 0.0.0\n'
+        ;;
+    *)
+        printf 'fake upstream: 未实现命令 %s\n' "${1:-<empty>}" >&2
+        exit 2
+        ;;
+esac
