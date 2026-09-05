@@ -43,4 +43,4 @@ make test PROBLEM=1
 make sanitize PROBLEM=1
 ```
 
-当前状态：仓库初始实现的 3/3 Examples、AddressSanitizer 与 UndefinedBehaviorSanitizer 已通过；训练计划仍将本题作为独立重新实现题，不把初始代码视为已练习。
+当前状态：已完成。2026-08-11 复核确认并在线提交 `Success`；本题未做独立重写，解答沿用仓库实现（`1e47902` 移除本机 `uthash.h` 引用）。2026-09-05 复核：`./scripts/test-c 1` 与 `./scripts/test-c --sanitize 1` 均为 `3/3 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。
