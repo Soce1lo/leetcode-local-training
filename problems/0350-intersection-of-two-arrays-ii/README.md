@@ -45,4 +45,4 @@ struct CountEntry
 ./scripts/test-c --sanitize 350
 ```
 
-当前状态：题面、C 模板和 2 个官方 Example 输入已拉取，等待练习。
+当前状态：已完成。Git 记录：`1e47902`（2026-08-10）。2026-08-28 复核：`./scripts/test-c 350` 与 `./scripts/test-c --sanitize 350` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`，并与 CLI 缓存 `EXACT_MATCH`（SHA-256：`0dbe37618460d53a6d707367789218f2e8b89d93f67567267beafcd675a07b90`）；在线认证复核：`./scripts/leetcode auth-check 350` 返回 858 字节题面。既有力扣提交（2026-08-10）回执为 `Success`（Runtime `3 ms`，Memory `11.2 MB`）。

@@ -43,4 +43,4 @@ result[row] = malloc(2U * sizeof(*result[row]));
 ./scripts/test-c --sanitize 1200
 ```
 
-当前状态：题面、C 模板和 3 个官方 Example 输入已拉取，等待练习。
+当前状态：已完成。Git 记录：`5062a11`（2026-07-15）。2026-09-05 复核：`./scripts/test-c 1200` 与 `./scripts/test-c --sanitize 1200` 均为 `3/3 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。未记录力扣在线提交回执。

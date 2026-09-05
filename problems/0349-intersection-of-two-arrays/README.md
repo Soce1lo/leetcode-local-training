@@ -49,4 +49,4 @@ HASH_FIND_INT(table, &number, found);
 ./scripts/test-c --sanitize 349
 ```
 
-当前状态：解答已完成；2/2 官方 Examples 和 Sanitizer 已通过。需要复盘时可重新实现，Git 历史保留当前版本。
+当前状态：已完成。Git 记录：`fb98e82`（2026-07-26）。2026-09-05 复核：`./scripts/test-c 349` 与 `./scripts/test-c --sanitize 349` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。需要复盘时可重新实现，Git 历史保留当前版本。未记录力扣在线提交回执。

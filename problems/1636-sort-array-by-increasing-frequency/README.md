@@ -45,4 +45,4 @@ struct FrequencyItem
 ./scripts/test-c --sanitize 1636
 ```
 
-当前状态：题面、C 模板和 3 个官方 Example 输入已拉取，等待练习。
+当前状态：已完成。Git 记录：`d409280`（2026-08-11）。2026-08-28 复核：`./scripts/test-c 1636` 与 `./scripts/test-c --sanitize 1636` 均为 `3/3 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`，并与 CLI 缓存 `EXACT_MATCH`（SHA-256：`10fbe4a5ec53b29f2f048eb45d12ff50bf5aaeb46181640a70388969cb980359`）；在线认证复核：`./scripts/leetcode auth-check 1636` 返回 735 字节题面。既有力扣提交（2026-08-11）回执为 `Success`（Runtime `0 ms`，提交前快照 `EXACT_MATCH: yes`）。
