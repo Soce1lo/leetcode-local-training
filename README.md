@@ -6,17 +6,20 @@
 
 准备断网训练时，从[第一阶段后五题离线入口](OFFLINE-PRACTICE.md)开始；设计模式副线从[重点 C 实作离线入口](external-problems/kamacoder/course-0014-design-patterns/FOCUS-PRACTICE.md)开始。两组题目的题面、页面样例、C 框架和验证命令均已保存在仓库中。
 
-## OpenCode
+## Codex 与 OpenCode
 
-OpenCode 从仓库根目录启动时会自动读取 `AGENTS.md`，并发现项目级 Skill `leetcode-local-training-workflow`。该 Skill 汇总了训练边界、CLI 分层、官方 Example 测试、真实验证和发布流程；`AGENTS.md` 会要求 Agent 在开始工作前通过原生 `skill` 工具加载它。
+两端从仓库启动后读取 `AGENTS.md`，共用仓库级 `.agents/skills/leetcode-local-training-workflow` 链接。Skill 的唯一源码在 `~/Documents/Project/codex-personal-skills/skills/leetcode-local-training-workflow/`，安装范围由该仓库 `inventory.json` 维护，本仓库不再分发另一份 `.opencode/skills` 副本。
 
-验证发现结果：
+首次使用或换设备时，在个人 Skill 仓库运行 `scripts/install.sh` 预览，获授权后运行 `scripts/install.sh --apply`；Windows 使用同仓库的 `scripts/install.ps1` / `-Apply`，通过 `deployment.local.json` 覆写仓库位置。源码与安装入口详见个人 Skill 仓库 README。
+
+本机链接不纳入 Git。验证两端都选择该项目链接，并读取同一 canonical 内容：
 
 ```sh
-opencode debug skill | rg -F '"name": "leetcode-local-training-workflow"'
+codex debug prompt-input
+opencode debug skill --pure
 ```
 
-Skill 本体位于 [`.opencode/skills/leetcode-local-training-workflow/`](.opencode/skills/leetcode-local-training-workflow/SKILL.md)，随仓库提交和分发，不依赖本机私有 Skill 目录。
+Skill 汇总训练边界、CLI 分层、官方 Example、验证与授权流程；`AGENTS.md` 定义本仓库的当前约束。
 
 ## 工作流
 
@@ -92,7 +95,7 @@ leetcode submit 1
 
 ```text
 .
-├── .opencode/skills/           # OpenCode 项目级协作 Skill
+├── .agents/skills/             # 两端共用的本机链接，不纳入 Git
 │   └── leetcode-local-training-workflow/
 ├── AGENTS.md                    # Agent 协作、修改和验证规则
 ├── config/
@@ -193,7 +196,7 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。L
 - [架构与扩展边界](docs/architecture.md)
 - [常见问题](docs/troubleshooting.md)
 - [Agent 协作规则](AGENTS.md)
-- [OpenCode 协作 Skill](.opencode/skills/leetcode-local-training-workflow/SKILL.md)
+- 协作 Skill：`.agents/skills/leetcode-local-training-workflow/SKILL.md`（按上方安装说明部署）
 
 ## 明确边界
 

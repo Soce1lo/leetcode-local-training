@@ -8,9 +8,9 @@
 
 ## Agent Skill
 
-- OpenCode 进入本仓库后，先使用原生 `skill` 工具加载 `leetcode-local-training-workflow`。
-- Skill 位于 `.opencode/skills/leetcode-local-training-workflow/SKILL.md`；涉及题目、CLI、验证或发布时，按需读取其 `references/playbooks.md` 对应小节。
-- 如果 Skill 未出现在可用列表中，先运行 `opencode debug skill` 核对发现结果，不要绕过仓库规则继续操作。
+- Codex 与 OpenCode 共用 `.agents/skills/leetcode-local-training-workflow/SKILL.md`，链接到 canonical 个人 Skill 仓库，不维护项目副本。
+- 涉及本仓库训练工作时加载该 Skill；OpenCode 使用原生 `skill` 工具，Codex 按可用 Skill 路由读取。操作细节按需读取 Skill 的 `references/playbooks.md`。
+- Skill 缺失时，先运行 `codex debug prompt-input` 或 `opencode debug skill --pure` 核对发现结果，再按个人 Skill 仓库 `inventory.json` 预览并执行已授权的安装，不临时复制旧副本。
 
 ## 仓库目标
 
