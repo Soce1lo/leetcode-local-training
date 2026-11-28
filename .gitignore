@@ -6,3 +6,4 @@
 /.omo/run-continuation/
 problems/**/c/.build/
 external-problems/**/c/.build/
+external-problems/**/cpp/.build/

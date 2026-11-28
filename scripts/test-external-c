@@ -7,6 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/external-common.sh"
 
 sanitize=false
+language=c
 problem_arg=""
 
 while (($#)); do
@@ -14,8 +15,11 @@ while (($#)); do
         --sanitize)
             sanitize=true
             ;;
+        --cpp)
+            language=cpp
+            ;;
         -h|--help)
-            printf '用法：%s [--sanitize] <external-problems 下的题目目录或题目内文件>\n' "$0"
+            printf '用法：%s [--cpp] [--sanitize] <external-problems 下的题目目录或题目内文件>\n' "$0"
             exit 0
             ;;
         *)
@@ -29,15 +33,18 @@ done
 [[ -n "$problem_arg" ]] || external_die "请指定外部题目"
 
 problem_dir="$(resolve_external_problem "$problem_arg")"
-build_dir="$problem_dir/c/.build"
-binary="$build_dir/main-c"
+build_dir="$problem_dir/$language/.build"
+binary="$build_dir/main-$language"
+build_args=("$problem_dir")
 
-if [[ "$sanitize" == true ]]; then
-    "$SCRIPT_DIR/build-external-c" --sanitize "$problem_dir"
-    binary="$build_dir/main-c-sanitize"
-else
-    "$SCRIPT_DIR/build-external-c" "$problem_dir"
+if [[ "$language" == cpp ]]; then
+    build_args+=(--cpp)
 fi
+if [[ "$sanitize" == true ]]; then
+    build_args+=(--sanitize)
+    binary="$binary-sanitize"
+fi
+"$SCRIPT_DIR/build-external-c" "${build_args[@]}"
 
 shopt -s nullglob
 sample_inputs=("$problem_dir"/samples/*.in)

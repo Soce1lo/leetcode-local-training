@@ -4,10 +4,26 @@
 - 课程题目数：23（课程页确认）
 - 当前已获取：23
 - C11 最小框架：23/23（可离线编译，尚未实现解答）
+- C++17 练习模板：23/23（包含标准输入读取骨架）
 - 重点 C 实作：9/9 题材料已就绪，见[重点 C 实作离线入口](FOCUS-PRACTICE.md)
 - 题目协议：标准输入/标准输出
 - 仓库模块：`external-problems/`，不属于 LeetCode `problems/`
 - 内容权限：用户已于 2026-07-19 确认获得卡码网授权，可将题目内容保存并推送到本仓库
+
+## C++ 练习
+
+打开对应题目目录的 `cpp/main.cpp`，按 TODO 设计类、实现题目逻辑并输出结果。模板已经按题面的输入协议搭好读取流程，C 和 C++ 共用题目目录中的 `samples/`。
+
+在仓库根目录运行以下命令，以第 2 题「积木工厂」为例。
+
+```sh
+problem=external-problems/kamacoder/course-0014-design-patterns/0002-factory-method-block-factory
+./scripts/build-external-c --cpp "$problem"
+./scripts/test-external-c --cpp "$problem"
+./scripts/test-external-c --cpp --sanitize "$problem"
+```
+
+第一条脚本命令编译模板。后两条命令在实现完成后核对官方样例，`--sanitize` 同时启用 AddressSanitizer 和 UndefinedBehaviorSanitizer。
 
 ## 已获取题目
 

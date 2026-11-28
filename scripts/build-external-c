@@ -7,6 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/external-common.sh"
 
 sanitize=false
+language=c
 problem_arg=""
 
 while (($#)); do
@@ -14,8 +15,11 @@ while (($#)); do
         --sanitize)
             sanitize=true
             ;;
+        --cpp)
+            language=cpp
+            ;;
         -h|--help)
-            printf '用法：%s [--sanitize] <external-problems 下的题目目录或题目内文件>\n' "$0"
+            printf '用法：%s [--cpp] [--sanitize] <external-problems 下的题目目录或题目内文件>\n' "$0"
             exit 0
             ;;
         *)
@@ -29,24 +33,31 @@ done
 [[ -n "$problem_arg" ]] || external_die "请指定外部题目"
 
 problem_dir="$(resolve_external_problem "$problem_arg")"
-c_dir="$problem_dir/c"
-source_file="$c_dir/main.c"
-build_dir="$c_dir/.build"
-binary="$build_dir/main-c"
-cc="${CC:-clang}"
+source_file="$problem_dir/$language/main.$language"
+build_dir="$problem_dir/$language/.build"
+binary="$build_dir/main-$language"
+compiler="${CC:-clang}"
+language_name=C
+standard=c11
 
 if [[ "$sanitize" == true ]]; then
-    binary="$build_dir/main-c-sanitize"
+    binary="$binary-sanitize"
 fi
 
-command -v "$cc" >/dev/null 2>&1 || external_die "找不到 C 编译器：$cc"
-[[ -f "$source_file" ]] || external_die "缺少 ${source_file}；外部 C 题目需要包含 main 的完整程序"
+if [[ "$language" == cpp ]]; then
+    compiler="${CXX:-clang++}"
+    language_name=C++
+    standard=c++17
+fi
 
-flags=(-std=c11 -Wall -Wextra -Wpedantic -g -O0)
+command -v "$compiler" >/dev/null 2>&1 || external_die "找不到 $language_name 编译器：$compiler"
+[[ -f "$source_file" ]] || external_die "缺少 ${source_file}；外部 $language_name 题目需要包含 main 的完整程序"
+
+flags=("-std=$standard" -Wall -Wextra -Wpedantic -g -O0)
 if [[ "$sanitize" == true ]]; then
     flags+=("-fsanitize=address,undefined" -fno-omit-frame-pointer)
 fi
 
 mkdir -p "$build_dir"
-"$cc" "${flags[@]}" "$source_file" -o "$binary"
-printf '外部 C 题目编译通过：%s\n' "$binary"
+"$compiler" "${flags[@]}" "$source_file" -o "$binary"
+printf '外部 %s 题目编译通过：%s\n' "$language_name" "$binary"

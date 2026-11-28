@@ -1,3 +1,5 @@
+If:
+  PathExclude: external-problems/.*/cpp/.*
 CompileFlags:
   Add:
     - -std=c11
@@ -7,3 +9,12 @@ CompileFlags:
     - -I/opt/homebrew/opt/uthash/include
     - -include
     - uthash.h
+---
+If:
+  PathMatch: external-problems/.*/cpp/.*
+CompileFlags:
+  Add:
+    - -std=c++17
+    - -Wall
+    - -Wextra
+    - -Wpedantic
