@@ -9,8 +9,8 @@
 ## Agent Skill
 
 - Codex 与 OpenCode 共用 `.agents/skills/leetcode-local-training-workflow/SKILL.md`，链接到 canonical 个人 Skill 仓库，不维护项目副本。
-- 涉及本仓库训练工作时加载该 Skill；OpenCode 使用原生 `skill` 工具，Codex 按可用 Skill 路由读取。操作细节按需读取 Skill 的 `references/playbooks.md`。
-- Skill 缺失时，先运行 `codex debug prompt-input` 或 `opencode debug skill --pure` 核对发现结果，再按个人 Skill 仓库 `inventory.json` 预览并执行已授权的安装，不临时复制旧副本。
+- 拉题、审查、实现、样例验证、提交、复盘、训练片段或 CLI 诊断时，按需读取共享 Skill 和手册对应小节。缺失时按仓库合同继续可确定的工作。
+- 仅在排查 Skill 发现或准备获授权的部署时，按个人 Skill 仓库说明诊断和预览。安装须获授权，不复制旧副本。
 
 ## 仓库目标
 
@@ -64,13 +64,7 @@
 
 ## 按改动类型验证
 
-先验证直接受影响的接口，不把纯文档维护、只读审查或线上核验扩展成脚本全量回归、题目提交或认证探针。每次都运行：
-
-```sh
-git diff --check
-```
-
-再按实际改动补充：
+有文件改动时运行 `git diff --check`，按下表检查受影响的接口。只读审查和线上核验不触发额外回归、认证探针或题目提交。
 
 | 改动类型 | 必需验证 |
 | --- | --- |
@@ -83,21 +77,7 @@ git diff --check
 
 `./scripts/doctor`、`./tests/test-leetcode-submit.sh` 以及完整脚本列表只在改动其覆盖的脚本、CLI/提交行为或基础设施时运行；不要把它们当成所有文档改动的门禁。脚本语法与 ShellCheck 的对象应为已改脚本及其直接调用链，而不是无关脚本。
 
-C 代码修改后还需运行目标题目的：
-
-```sh
-./scripts/test-c <id>
-./scripts/test-c --sanitize <id>
-```
-
-外部 C 代码修改后运行：
-
-```sh
-./scripts/test-external-c <外部题目目录>
-./scripts/test-external-c --sanitize <外部题目目录>
-```
-
-JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。`solution.c`、`test.c` 和本地头文件必须以换行结束；VS Code 保存会自动补齐，`./scripts/check-final-newline` 负责硬性校验。
+修改 C 解答或测试时，普通题用 `./scripts/test-c <id>`，外部题用 `./scripts/test-external-c <外部题目目录>`。各运行普通版和 `--sanitize`（参数放在题号或目录前）。按 `.clang-format` 检查格式，`solution.c`、`test.c` 和本地头文件保留末尾换行。
 
 审查、平台提交、总结和 Git 阶段可复用同一份本地验证记录，前提是最终源码、相关测试、编译/测试选项与依赖均未变化，且记录能对应到该快照。任何一项变化都重新运行受影响的验证；`./scripts/leetcode submit` 仍执行自身的提交前完整性门禁并以真实远端回执为准。
 

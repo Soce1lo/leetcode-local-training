@@ -18,42 +18,34 @@ int **merge(int **intervals, int intervalsSize, int *intervalsColSize, int *retu
     (void)intervalsColSize;
     *returnSize = 0;
     *returnColumnSizes = NULL;
+    qsort(intervals, intervalsSize, sizeof(*intervals), compareIntervals);
 
-    if (intervalsSize == 0) {
-        return NULL;
-    }
-
-    qsort(intervals, (size_t)intervalsSize, sizeof(*intervals), compareIntervals);
-
-    int **result = malloc((size_t)intervalsSize * sizeof(*result));
-    int *columnSizes = malloc((size_t)intervalsSize * sizeof(*columnSizes));
-    if (result == NULL || columnSizes == NULL) {
-        free(result);
-        free(columnSizes);
-        return NULL;
-    }
+    int **result = malloc(
+        sizeof(*result) *
+        intervalsSize); // 这里初始化了外层，内层每个元素固定为2的数组还没有初始化，等后面真插入的时候再初始化
+    int *returnColumn =
+        malloc(sizeof(*returnColumn) * intervalsSize); // sizeof 里面填int 和 *int的区别有点绕
 
     for (int i = 0; i < intervalsSize; ++i) {
+        // 原设计里的条件，最精髓的是 第一个 *returnSize == 0
+        // 这个条件让第一次查询可以不用遵循后面的条件
+        // 这个设计非常巧妙，值得留意
         if (*returnSize == 0 || intervals[i][0] > result[*returnSize - 1][1]) {
-            result[*returnSize] = malloc(2U * sizeof(*result[*returnSize]));
-            if (result[*returnSize] == NULL) {
-                for (int j = 0; j < *returnSize; ++j) {
-                    free(result[j]);
-                }
-                free(result);
-                free(columnSizes);
-                *returnSize = 0;
-                return NULL;
-            }
+            // 实在是有意思，returnSize也可以理解为当前合并区间的开头，这样i可以向后查询，但是这个变量一直记录了当前待合并区间
+            // 这个分支说明区间需要分开
+            result[*returnSize] = malloc(2U * sizeof(**result));
             result[*returnSize][0] = intervals[i][0];
             result[*returnSize][1] = intervals[i][1];
-            columnSizes[*returnSize] = 2;
+            returnColumn[*returnSize] = 2;
             ++(*returnSize);
-        } else if (intervals[i][1] > result[*returnSize - 1][1]) {
+
+        } else if(intervals[i][1] > result[*returnSize - 1][1]) {
+            //上一个分支是出现脱离区间的候选
+            // 这个分支的意思是只要还没有脱离当前区间，就只需要当前可合并的区间会不会拓展当前的区间即可
             result[*returnSize - 1][1] = intervals[i][1];
+
         }
     }
-
-    *returnColumnSizes = columnSizes;
+    *returnColumnSizes = returnColumn;
     return result;
 }
