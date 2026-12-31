@@ -9,8 +9,8 @@
 ## Agent Skill
 
 - Codex 与 OpenCode 共用 `.agents/skills/leetcode-local-training-workflow/SKILL.md`，链接到 canonical 个人 Skill 仓库，不维护项目副本。
-- 涉及本仓库训练工作时加载该 Skill；OpenCode 使用原生 `skill` 工具，Codex 按可用 Skill 路由读取。操作细节按需读取 Skill 的 `references/playbooks.md`。
-- Skill 缺失时，先运行 `codex debug prompt-input` 或 `opencode debug skill --pure` 核对发现结果，再按个人 Skill 仓库 `inventory.json` 预览并执行已授权的安装，不临时复制旧副本。
+- 拉题、审查、实现、样例验证、提交、复盘、训练片段或 CLI 诊断时，按需读取共享 Skill 和手册对应小节。缺失时按仓库合同继续可确定的工作。
+- 仅在排查 Skill 发现或准备获授权的部署时，按个人 Skill 仓库说明诊断和预览。安装须获授权，不复制旧副本。
 
 ## 仓库目标
 
@@ -62,37 +62,28 @@
 
 已有题目再次执行 `leetcode show` 时，不得覆盖人工整理的 README 或已有 `solution.c`。
 
-## 修改后的最低验证
+## 按改动类型验证
 
-文档或脚本修改后运行：
+有文件改动时运行 `git diff --check`，按下表检查受影响的接口。只读审查和线上核验不触发额外回归、认证探针或题目提交。
 
-```sh
-bash -n scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/check-leetcode-c-compat scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode tests/fixtures/fake-leetcode tests/test-leetcode-submit.sh
-shellcheck -x scripts/common.sh scripts/external-common.sh scripts/build-c scripts/test-c scripts/build-external-c scripts/test-external-c scripts/check-final-newline scripts/check-leetcode-c-compat scripts/install-vscode-snippets scripts/doctor scripts/configure-leetcode-cli scripts/leetcode tests/fixtures/fake-leetcode tests/test-leetcode-submit.sh
-./scripts/check-final-newline
-./scripts/doctor
-./tests/test-leetcode-submit.sh
-```
+| 改动类型 | 必需验证 |
+| --- | --- |
+| Markdown 文档 | 核对改动中的命令、路径和链接；不运行脚本、在线认证或题目提交 |
+| C 解答、测试或官方样例 | 目标题目的格式检查、普通测试、Sanitizer 和 `./scripts/check-final-newline` |
+| 外部题目的 C 解答或样例 | 目标题目的格式检查、普通测试、Sanitizer 和 `./scripts/check-final-newline` |
+| Shell 脚本 | 已改脚本的 `bash -n`、`shellcheck -x` 和相关功能验证；改动公共、CLI 或提交链路时补相应隔离回归 |
+| JSON 配置 | `python3 -m json.tool`，再验证直接使用该配置的入口 |
+| CLI、认证或缓存链路 | 静态 `./scripts/doctor`；只有需要证明当前联网或认证状态时再运行 `./scripts/doctor --online` 或 `./scripts/leetcode auth-check` |
 
-C 代码修改后还需运行目标题目的：
+`./scripts/doctor`、`./tests/test-leetcode-submit.sh` 以及完整脚本列表只在改动其覆盖的脚本、CLI/提交行为或基础设施时运行；不要把它们当成所有文档改动的门禁。脚本语法与 ShellCheck 的对象应为已改脚本及其直接调用链，而不是无关脚本。
 
-```sh
-./scripts/test-c <id>
-./scripts/test-c --sanitize <id>
-```
+修改 C 解答或测试时，普通题用 `./scripts/test-c <id>`，外部题用 `./scripts/test-external-c <外部题目目录>`。各运行普通版和 `--sanitize`（参数放在题号或目录前）。按 `.clang-format` 检查格式，`solution.c`、`test.c` 和本地头文件保留末尾换行。
 
-外部 C 代码修改后运行：
-
-```sh
-./scripts/test-external-c <外部题目目录>
-./scripts/test-external-c --sanitize <外部题目目录>
-```
-
-JSON 配置修改后使用 `python3 -m json.tool` 验证；C 文件修改后使用项目 `.clang-format` 检查格式。`solution.c`、`test.c` 和本地头文件必须以换行结束；VS Code 保存会自动补齐，`./scripts/check-final-newline` 负责硬性校验。
+审查、平台提交、总结和 Git 阶段可复用同一份本地验证记录，前提是最终源码、相关测试、编译/测试选项与依赖均未变化，且记录能对应到该快照。任何一项变化都重新运行受影响的验证；`./scripts/leetcode submit` 仍执行自身的提交前完整性门禁并以真实远端回执为准。
 
 ## Git 与发布
 
-- 提交前检查完整文件列表、尾随空白、脚本语法和目标题目测试。
+- 提交前检查完整文件列表、尾随空白，并按改动类型完成受影响验证；不要为纯文档或未变化的题目快照重复运行脚本语法或题目测试。
 - 不提交 `.cache`、构建产物、Cookie、浏览器数据或静态分析临时文件。
 - 不覆盖用户未要求的改动。
 - 只有用户明确要求时才提交代码到 LeetCode 或推送 GitHub。

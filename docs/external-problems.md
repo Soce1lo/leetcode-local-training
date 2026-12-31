@@ -7,7 +7,7 @@
 | 边界 | LeetCode 题目 | 外部输入题目 |
 | --- | --- | --- |
 | 根目录 | `problems/` | `external-problems/` |
-| C 入口 | `c/solution.c` 中的题目函数 | `c/main.c` 中的完整程序 |
+| 程序入口 | `c/solution.c` 中的题目函数 | `c/main.c` 或 `cpp/main.cpp` 中的完整程序 |
 | 样例 | README、`examples.txt`、`c/test.c` | `samples/NN.in` 与 `samples/NN.out` |
 | 本地命令 | `build-c`、`test-c` | `build-external-c`、`test-external-c` |
 | 在线提交 | `scripts/leetcode submit` | 由原题平台负责，仓库不提供通用提交命令 |
@@ -26,8 +26,10 @@ external-problems/<source>/<collection>/NNNN-slug/
 │   ├── 01.out
 │   ├── 02.in
 │   └── 02.out
-└── c/
-    └── main.c
+├── c/
+│   └── main.c
+└── cpp/
+    └── main.cpp
 ```
 
 - `<source>`：题目来源，例如 `kamacoder`；
@@ -36,6 +38,7 @@ external-problems/<source>/<collection>/NNNN-slug/
 - `metadata.json`：保存来源、原站编号、链接、输入协议和样例数量；
 - `samples/NN.in` 与 `samples/NN.out` 必须成对，编号从 `01` 开始；
 - `c/main.c` 是包含 `main` 的完整 C11 程序，不使用 LeetCode 函数合同。
+- `cpp/main.cpp` 是可选的 C++17 程序，和 C 一样使用标准输入/输出。
 
 ## 编译与测试
 
@@ -54,9 +57,9 @@ make external-test EXTERNAL_PROBLEM=external-problems/kamacoder/course-0014-desi
 make external-sanitize EXTERNAL_PROBLEM=external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
 ```
 
-编译固定使用 C11、`-Wall -Wextra -Wpedantic -g -O0`。Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。测试脚本把每个 `.in` 重定向到程序标准输入，并用 `diff -u` 逐字节比较对应 `.out`。
+编译默认使用 C11。两个脚本都支持 `--cpp`，启用后使用 `${CXX:-clang++}` 按 C++17 编译 `cpp/main.cpp`，并测试同一份样例。两种语言均使用 `-Wall -Wextra -Wpedantic -g -O0`。Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。测试脚本把每个 `.in` 重定向到程序标准输入，并用 `diff -u` 逐字节比较对应 `.out`。
 
-构建产物和实际输出写入 `c/.build/`，由 Git 忽略。
+构建产物和实际输出分别写入 `c/.build/` 或 `cpp/.build/`，由 Git 忽略。C++ 用法示例见[卡码网设计模式课程](../external-problems/kamacoder/course-0014-design-patterns/README.md)。
 
 ## 新增外部题目
 

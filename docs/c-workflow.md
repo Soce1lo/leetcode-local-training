@@ -150,3 +150,5 @@ make install-vscode-snippets
 - 自动推导边界用例；
 - 判断时间或空间复杂度是否满足全部数据；
 - 代替力扣最终判题。
+
+一次普通测试、Sanitizer、格式和末尾换行的结果可在审查、总结或 Git 提交时复用，但必须能对应到同一最终 `solution.c`、`test.c`、编译选项和依赖快照。任一项变化后，只重跑受影响的检查；真实提交仍由 `scripts/leetcode submit` 的冻结快照和平台回执判定。

@@ -1,0 +1,2 @@
+["MyLinkedList","addAtHead","deleteAtIndex","addAtTail","get"]
+[[],[1],[0],[2],[0]]

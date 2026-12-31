@@ -1,10 +1,10 @@
 # Local Programming Training Workspace
 
-一个面向个人训练的本地编程工作区：`problems/` 负责 LeetCode 函数式题目，`external-problems/` 负责 LeetCode 之外的标准输入/输出题目。VS Code、Clang 与两套独立脚本负责 C 语言编写、编译、页面样例验证和调试。
+这是一个面向个人训练的本地编程工作区。`problems/` 保存 LeetCode 函数式题目，`external-problems/` 保存其他平台的标准输入/输出题目。两类题目各有独立的编译和样例测试脚本。
 
-当前重点支持 C11、`qsort`、`uthash`、基础指针、动态内存和设计模式练习；目录按“来源 → 集合 → 题目 → 语言”或“题目 → 语言”分层，后续可以增加 Rust、C++ 和 Python。
+基础训练使用 C11，覆盖 `qsort`、`uthash`、指针和动态内存。卡码网设计模式课程提供 C11 和 C++17 两种练习入口。
 
-准备断网训练时，从[第一阶段后五题离线入口](OFFLINE-PRACTICE.md)开始；设计模式副线从[重点 C 实作离线入口](external-problems/kamacoder/course-0014-design-patterns/FOCUS-PRACTICE.md)开始。两组题目的题面、页面样例、C 框架和验证命令均已保存在仓库中。
+准备断网训练时，力扣可从[第一阶段后五题离线入口](OFFLINE-PRACTICE.md)开始。设计模式课程提供 [23 道 C++ 练习模板](external-problems/kamacoder/course-0014-design-patterns/README.md)和[重点 C 实作离线入口](external-problems/kamacoder/course-0014-design-patterns/FOCUS-PRACTICE.md)，题面和官方样例均已保存在仓库中。
 
 ## Codex 与 OpenCode
 
@@ -137,7 +137,7 @@ leetcode submit 1
 
 ## 本地验证
 
-外部题目的命令在对应目录创建 `c/main.c` 后使用；卡码网课程 14 的 23 道题均已保存网页原文、页面样例和可离线编译的 C11 最小框架，框架尚未实现解答。
+外部题目的命令默认编译 `c/main.c`，加 `--cpp` 可编译 `cpp/main.cpp`。卡码网课程 14 的 23 道题均已保存网页题面、页面样例，以及可离线编译的 C11 和 C++17 练习模板。
 
 ```sh
 ./scripts/build-c 1
@@ -183,7 +183,7 @@ Sanitizer 模式额外启用 AddressSanitizer 与 UndefinedBehaviorSanitizer。L
 
 | 来源 | 题目 | 训练点 | 本地状态 |
 | --- | --- | --- | --- |
-| 卡码网课程 14 | [设计模式 23 题](external-problems/kamacoder/course-0014-design-patterns/README.md) | 23 种 GoF 设计模式、标准输入输出 | 23/23 网页题面、页面样例与 C11 最小框架已就绪；尚未实现解答 |
+| 卡码网课程 14 | [设计模式 23 题](external-problems/kamacoder/course-0014-design-patterns/README.md) | 23 种 GoF 设计模式、标准输入输出 | 23/23 网页题面、页面样例、C11 框架与 C++17 模板已就绪 |
 
 ## 文档
 

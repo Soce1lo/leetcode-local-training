@@ -37,4 +37,4 @@ make test PROBLEM=56
 make sanitize PROBLEM=56
 ```
 
-当前状态：仓库初始实现的 2/2 Examples、AddressSanitizer 与 UndefinedBehaviorSanitizer 已通过；训练计划仍将本题作为独立重新实现题，不把初始代码视为已练习。
+当前状态：已独立完成。2026-11-08，普通测试和 Sanitizer 均通过 2/2 个本地官方样例，力扣返回 `Success`（7 ms，18.4 MB），提交前源码与缓存逐字节一致。重新拉题后 `examples.txt` 包含 3 个官方样例输入，本地 `test.c` 当前覆盖前 2 个。

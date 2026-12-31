@@ -18,11 +18,15 @@ external-problems/
             ├── samples/
             │   ├── 01.in
             │   └── 01.out
-            └── c/
-                └── main.c
+            ├── c/
+            │   └── main.c
+            └── cpp/
+                └── main.cpp
 ```
 
 `c/main.c` 是标准输入/输出程序，必须包含 `main`。未开始解题时可以只保留 `c/README.md`，编译脚本会如实报告缺少 `main.c`。
+
+`cpp/main.cpp` 是可选的 C++17 入口，通过编译和样例脚本的 `--cpp` 参数选用。可从[卡码网设计模式课程](kamacoder/course-0014-design-patterns/README.md)进入 C++ 练习。
 
 ## C 编译与样例测试
 
