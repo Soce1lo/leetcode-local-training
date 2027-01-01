@@ -1,5 +1,11 @@
 # 架构与扩展边界
 
+## 能力、题目与实现
+
+[训练题库](../TRAINING.md)将能力和方法映射到题目。`scripts/practice_catalog.py` 从力扣目录或外部题元数据读取稳定标识和标题，按原站题号关联 [训练配置](../config/training.json)。每题在主能力下只列一次，可以按任一关联能力或方法查询。新增实现不产生新题号，也不复制样例。
+
+`scripts/practice` 负责选择题目和实现。`scripts/practice_runner.py` 根据题型选择独立的编译和运行方式。查题和构建均不访问在线 CLI。已有题目在补分类前仍能本地练习，`./scripts/practice check` 会报告待补的映射。
+
 ## 组件职责
 
 | 组件 | 职责 | 不负责 |
@@ -9,11 +15,11 @@
 | `scripts/leetcode` | 命令兼容、缓存与正式题目目录同步 | 判题、生成隐藏测试 |
 | 外部原题平台 | LeetCode 之外的题面、隐藏测试与最终判题 | LeetCode 缓存和提交 |
 | `external-problems/` | 按来源/集合保存标准输入输出题面、样例和解答 | LeetCode 函数合同和 CLI 缓存 |
-| Clang 与两套脚本 | C11 编译、Warnings、页面样例、Sanitizer | 在线 Accepted 判断 |
+| 本地练习工具 | 编译、页面样例、适用时运行 Sanitizer | 在线 Accepted 判断 |
 | VS Code | 编辑、clangd、任务、LLDB | 题库和在线服务 |
 | Agent | 推荐、分析、建议、进度整理 | 默认自动解题或自动提交 |
 
-## 数据流
+## 原有 C 实现的数据流
 
 ```text
 leetcode.cn
@@ -65,29 +71,16 @@ external-problems/.../c/.build/    临时构建层，Git 忽略
 - Cookie 只存在于 Chrome、权限为 `600` 的本机配置或临时环境变量；工作区不把 Chrome 自动读取或退出码 `0` 单独视为认证成功；
 - `.clangd` 当前使用 Apple Silicon Homebrew 的 `/opt/homebrew/opt/uthash/include`。
 
-## 语言扩展
+## 语言与目录
 
-未来增加语言时沿用题目级目录：
+| 协议 | 共享材料 | 实现与驱动 |
+| --- | --- | --- |
+| 力扣函数式 | `problems/NNNN-slug/{README.md,examples.txt}` | `c/solution.c` + `c/test.c`、`cpp/solution.cpp` + `cpp/test.cpp`、`rust/solution.rs` + `rust/test.rs` |
+| 外部标准输入输出 | `external-problems/来源/课程/NNNN-slug/` 下的题面、`metadata.json` 与 `samples/` | `c/main.c`、`cpp/main.cpp`、`rust/main.rs` |
 
-```text
-problems/0001-two-sum/
-├── c/
-├── cpp/
-├── rust/
-└── python/
-```
+只建实际需要的实现。每种实现独立编译到自己的 `.build/`。力扣题使用本地驱动按对应接口调用函数。外部题的每种实现都运行同一批输入，并逐字节比较输出。Rust 使用 `rustc --edition=2021`，力扣驱动另加 `--test`。C 与 C++ 支持 `--sanitize`，Rust 不接受该参数。
 
-每种语言应该拥有自己的：
-
-- 可提交解答文件；
-- 最小 Example 驱动；
-- 编译或运行脚本；
-- VS Code 任务；
-- 语言版本和警告策略。
-
-不要把 C 的 `test.c` 抽象成跨语言判题系统。语言扩展应共享目录和工作流概念，而不是共享一套复杂的自建判题协议。
-
-外部题目也可以增加 `cpp/`、`rust/` 或 `python/`，但每种语言必须保持“完整程序 + 标准输入输出”的合同，并拥有自己的独立运行入口。不要把 LeetCode 的函数式解答文件复制到外部题目目录。
+旧的 C 和外部题 C++ 脚本仍负责对应工具链。现有平台提交路径只处理 C，其他实现提供本地训练能力。
 
 ## Agent 扩展
 

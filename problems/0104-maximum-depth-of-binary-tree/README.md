@@ -25,13 +25,15 @@ Constraints:
 	The number of nodes in the tree is in the range [0, 10⁴].
 	-100 <= Node.val <= 100
 
-## C 训练
+## C 模板与本地验证
 
 - [力扣中国站](https://leetcode.cn/problems/maximum-depth-of-binary-tree/)
 - 训练点：树节点指针、空树基例、递归返回值。
-- 本地覆盖 2 个官方样例。C 模板待实现。
+- C 本地测试覆盖 2 个官方样例。C 模板待实现。
 
 ```sh
 ./scripts/test-c 104
 ./scripts/test-c --sanitize 104
 ```
+
+在仓库根目录运行 `./scripts/practice show lc:104` 查看本题的各语言入口。其他题目见[训练导航](../../TRAINING.md)。

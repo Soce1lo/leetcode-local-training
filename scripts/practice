@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Choose a problem by skill, then choose a local implementation."""
+
+import argparse
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+from practice_catalog import MARKER, discover, external_identity, index_text, resolve
+from practice_runner import run
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTENSIONS = {"c": "c", "cpp": "cpp", "rust": "rs"}
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="按能力和算法选题，本地编译或验证一个实现")
+    actions = parser.add_subparsers(dest="action", required=True)
+    listing = actions.add_parser("list", help="按能力点或算法筛选题目")
+    listing.add_argument("--skill", help="能力点，支持部分匹配")
+    listing.add_argument("--algorithm", help="算法或设计模式，支持部分匹配")
+    for action, help_text in [("show", "查看题目和已有实现入口"), ("add", "仅创建缺少的练习骨架"),
+                              ("build", "编译本地练习"), ("test", "运行本地官方样例")]:
+        sub = actions.add_parser(action, help=help_text)
+        sub.add_argument("target", help="如 lc:1、1、kama:1076 或题目内的路径")
+        if action != "show":
+            sub.add_argument("--lang", choices=EXTENSIONS, required=action == "add")
+        if action in ("build", "test"):
+            sub.add_argument("--sanitize", action="store_true", help="启用 ASan 和 UBSan")
+    actions.add_parser("index", help="从题库和配置重新生成 TRAINING.md")
+    actions.add_parser("check", help="核对分类覆盖、样例和 TRAINING.md")
+    return parser.parse_args()
+
+
+def inventory(problem):
+    result = {}
+    for lang, ext in EXTENSIONS.items():
+        folder = problem.directory / lang
+        source = folder / (f"main.{ext}" if problem.external else f"solution.{ext}")
+        if not folder.is_symlink() and not source.is_symlink() and source.is_file():
+            result[lang] = source
+    return result
+
+
+def select_language(problem, path_part, requested):
+    if path_part in EXTENSIONS:
+        if requested and requested != path_part:
+            raise ValueError("文件路径和 --lang 指向不同实现，请使用题号或正确的文件")
+        return path_part
+    if requested:
+        return requested
+    available = list(inventory(problem))
+    if len(available) == 1:
+        return available[0]
+    options = "、".join(available) or "暂无"
+    raise ValueError(f"{problem.key} 的源码入口：{options}。请指定 --lang 或传入实现文件路径")
+
+
+def add(problem, lang):
+    folder = problem.directory / lang
+    if folder.is_symlink():
+        raise ValueError(f"拒绝向符号链接写入：{folder}")
+    ext = EXTENSIONS[lang]
+    if problem.external:
+        body = ("fn main() { panic!(\"TODO: implement the problem\"); }\n" if lang == "rust"
+                else "int main(void) {\n    // TODO: 按题面读写标准输入输出。\n    return 1;\n}\n")
+        files = {f"main.{ext}": body}
+    else:
+        if lang == "rust":
+            driver = 'mod solution;\n\n#[test]\nfn examples() {\n    todo!("请先补充官方样例");\n}\n'
+        else:
+            driver = (f'#include "solution.{ext}"\n\n'
+                      'int main(void) {\n    // TODO: 仅验证题目提供的官方样例。\n    return 1;\n}\n')
+        files = {f"solution.{ext}": "// TODO: 按原题函数签名独立实现。\n", f"test.{ext}": driver}
+    missing = {}
+    for name, text in files.items():
+        path = folder / name
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"无效的目标文件：{path}")
+        if not path.exists():
+            missing[path] = text
+    if not missing:
+        raise ValueError(f"{folder} 已有全部入口，未覆盖任何文件")
+    folder.mkdir(exist_ok=True)
+    for path, text in missing.items():
+        with path.open("x", encoding="utf-8") as f:
+            f.write(text)
+        print(f"已创建 {path.relative_to(ROOT)}")
+    print("仅准备了练习文件。请先实现题目并核对官方样例。")
+
+
+def show(problem):
+    print(f"{problem.key}  {problem.title}")
+    print("能力点", "、".join(problem.skills) or "尚未分类")
+    print("方法", "、".join(problem.algorithms) or "尚未分类")
+    if problem.question:
+        print("复盘", problem.question)
+    print("题目", problem.directory.relative_to(ROOT) / "README.md")
+    print("样例", problem.directory.relative_to(ROOT) / ("samples" if problem.external else "examples.txt"))
+    print("源码入口（文件存在不代表已通过）")
+    for lang, path in inventory(problem).items():
+        suffix = ""
+        if not problem.external and not (path.parent / f"test.{EXTENSIONS[lang]}").is_file():
+            suffix = "（缺少样例驱动）"
+        print(f"  {lang:5}  {path.relative_to(ROOT)}{suffix}")
+
+
+def main():
+    args = parse_args()
+    update_index = args.action in ("index", "check")
+    problems = discover(ROOT, strict=update_index)
+    if update_index:
+        index = ROOT / "TRAINING.md"
+        if index.is_symlink():
+            raise ValueError("TRAINING.md 不能是符号链接")
+        content = index_text(ROOT, problems)
+        current = index.read_text(encoding="utf-8") if index.exists() else None
+        if args.action == "check" and current != content:
+            raise ValueError("TRAINING.md 尚未同步，请运行 ./scripts/practice index")
+        if args.action == "index" and current != content:
+            if current is not None and not current.startswith(MARKER):
+                raise ValueError("TRAINING.md 不是生成文件，拒绝覆盖")
+            index.write_text(content, encoding="utf-8")
+        print(f"题库与索引一致，共 {len(problems)} 道题。")
+        return 0
+    if args.action == "list":
+        for p in problems.values():
+            if args.skill and not any(args.skill in tag for tag in p.skills):
+                continue
+            if args.algorithm and not any(args.algorithm in tag for tag in p.algorithms):
+                continue
+            print(f"{p.key:12} {p.title}  ·  {'、'.join(p.skills) or '尚未分类'}  ·  {'、'.join(p.algorithms)}")
+        return 0
+    problem, part = resolve(ROOT, problems, args.target)
+    if args.action == "show":
+        show(problem)
+    elif args.action == "add":
+        add(problem, args.lang)
+    else:
+        language = select_language(problem, part, args.lang)
+        if problem.external and args.action == "test":
+            external_identity(problem.directory, strict=True)
+        return run(ROOT, problem.directory, language, test=args.action == "test", sanitize=args.sanitize)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError) as error:
+        sys.exit(f"错误：{error}")

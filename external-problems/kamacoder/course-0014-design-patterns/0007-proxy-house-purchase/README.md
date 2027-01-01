@@ -39,10 +39,13 @@ YES
 
 ## 本地练习
 
-`samples/01.in` 和 `samples/01.out` 保存页面样例；`c/main.c` 是可离线编译的 C11 最小框架，当前尚未实现解答。
+本题的 [C 模板](c/main.c) 和 [C++ 模板](cpp/main.cpp) 共用[样例输入](samples/01.in)和[期望输出](samples/01.out)。独立实现后，在仓库根目录按所选实现验证。下例使用 C++，切换实现时将 `impl` 改为 `c` 或已添加的 `rust`。
 
 ```sh
-./scripts/build-external-c external-problems/kamacoder/course-0014-design-patterns/0007-proxy-house-purchase
-./scripts/build-external-c --sanitize external-problems/kamacoder/course-0014-design-patterns/0007-proxy-house-purchase
-./scripts/test-external-c external-problems/kamacoder/course-0014-design-patterns/0007-proxy-house-purchase
+./scripts/practice show kama:1088
+impl=cpp
+./scripts/practice build kama:1088 --lang "$impl"
+./scripts/practice test kama:1088 --lang "$impl"
 ```
+
+C 和 C++ 可在测试命令末尾加 `--sanitize`。参见[训练题库](../../../../TRAINING.md)和[本地练习说明](../../../../README.md)。

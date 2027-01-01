@@ -11,7 +11,7 @@
 
 本地 `test.c` 只应覆盖以上 2 个官方 Examples；隐藏测试由力扣提交负责。
 
-## 本阶段训练点
+## C 实作要点
 
 - 使用 `int *nums` 和 `numsSize` 表示一维数组；
 - 用两个下标分别表示“正在读取的位置”和“下一个写入位置”；
@@ -29,15 +29,15 @@ nums[writeIndex] = value;
 
 `nums[i]` 等价于 `*(nums + i)`。只能访问 `[0, numsSize)`，返回值表示修改后数组前部有多少个元素有效。
 
-更完整的数组与指针说明见[第一阶段复习计划](../../docs/phase-1-c-foundations.md#1-一维数组与长度)。
+更完整的数组与指针说明见[C 基础参考](../../docs/phase-1-c-foundations.md#1-一维数组与长度)。
 
-## 验证
-
-完成 `solution.c` 和官方 Example 驱动后运行：
+## C 版验证
 
 ```sh
 ./scripts/test-c 26
 ./scripts/test-c --sanitize 26
 ```
 
-当前状态：已完成。Git 记录：`5062a11`（2026-07-15）。2026-09-05 复核：`./scripts/test-c 26` 与 `./scripts/test-c --sanitize 26` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。未记录力扣在线提交回执。
+C 实作已完成。Git 记录：`5062a11`（2026-07-15）。2026-09-05 复核：`./scripts/test-c 26` 与 `./scripts/test-c --sanitize 26` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。未记录力扣在线提交回执。
+
+在仓库根目录运行 `./scripts/practice show lc:26` 查看本题的各语言入口。其他题目见[训练导航](../../TRAINING.md)。

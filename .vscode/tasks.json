@@ -2,30 +2,56 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "C: build current problem",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/build-c",
-      "args": ["${file}"],
+      "label": "编程训练：编译当前实现",
+      "type": "process",
+      "command": "${workspaceFolder}/scripts/practice",
+      "args": [
+        "build",
+        "${file}"
+      ],
       "group": "build",
-      "problemMatcher": ["$gcc"]
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
-      "label": "C: test Examples",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/test-c",
-      "args": ["${file}"],
+      "label": "编程训练：验证当前实现",
+      "type": "process",
+      "command": "${workspaceFolder}/scripts/practice",
+      "args": [
+        "test",
+        "${file}"
+      ],
       "group": {
         "kind": "test",
         "isDefault": true
       },
-      "problemMatcher": ["$gcc"]
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
-      "label": "C: test Examples with sanitizers",
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/test-c",
-      "args": ["--sanitize", "${file}"],
-      "problemMatcher": ["$gcc"]
+      "label": "编程训练：使用 Sanitizer 验证",
+      "type": "process",
+      "command": "${workspaceFolder}/scripts/practice",
+      "args": [
+        "test",
+        "${file}",
+        "--sanitize"
+      ],
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "编程训练：查看所属题目",
+      "type": "process",
+      "command": "${workspaceFolder}/scripts/practice",
+      "args": [
+        "show",
+        "${file}"
+      ],
+      "problemMatcher": []
     }
   ]
 }

@@ -1,4 +1,6 @@
-# C 训练工作流
+# C 实现与样例验证
+
+题目和能力点见[编程训练题库](../TRAINING.md)。本页只说明选择 C 实现时使用的接口、工具与验证。
 
 ## 每道题的文件合同
 
@@ -111,7 +113,7 @@ code problems/0056-merge-intervals/c/solution.c
 然后：
 
 1. 根据官方 Examples 编写 `c/test.c`；
-2. 更新题目 README 的 CN 链接、训练点和 Example；
+2. 核对题目 README 的 CN 链接和 Example，为新题补充 [训练配置](../config/training.json)，再运行 `./scripts/practice index`；
 3. 运行普通测试；
 4. 运行 Sanitizer；
 5. 运行 `./scripts/check-final-newline`，确保 C 源文件以换行结束；
@@ -119,7 +121,7 @@ code problems/0056-merge-intervals/c/solution.c
 
 ## 编辑器与文件结尾
 
-工作区的 `.editorconfig` 和 `.vscode/settings.json` 会在保存时使用 LF，并自动补齐文件末尾换行。不要依赖编辑器提示：`./scripts/check-final-newline` 会扫描所有 C/C 头文件（包括尚未 Git 跟踪的练习文件）；发现任一文件缺少末尾换行时会返回非零。`./scripts/doctor` 也会执行同一检查。
+工作区的 `.editorconfig` 和 `.vscode/settings.json` 会在保存时使用 LF，并自动补齐文件末尾换行。不要依赖编辑器提示：`./scripts/check-final-newline` 会扫描C、C++、Rust 源文件及头文件（包括尚未 Git 跟踪的练习文件）；发现任一文件缺少末尾换行时会返回非零。`./scripts/doctor` 也会执行同一检查。
 
 ## 全局 VS Code 算法片段
 

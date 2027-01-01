@@ -11,7 +11,7 @@
 
 本地 `test.c` 只应覆盖以上 2 个官方 Examples；隐藏测试由力扣提交负责。测试无序结果时不要依赖唯一排列。
 
-## 本阶段训练点
+## C 实作要点
 
 - 用 `uthash` 建立整数集合；
 - 添加前使用 `HASH_FIND_INT` 检查元素是否存在；
@@ -38,15 +38,15 @@ struct NumberEntry *found = NULL;
 HASH_FIND_INT(table, &number, found);
 ```
 
-`uthash` 的添加和释放模板见[第一阶段复习计划](../../docs/phase-1-c-foundations.md#6-uthash-整数键节点)。
+`uthash` 的添加和释放模板见[C 基础参考](../../docs/phase-1-c-foundations.md#6-uthash-整数键节点)。
 
-## 验证
-
-完成 `solution.c` 和官方 Example 驱动后运行：
+## C 版验证
 
 ```sh
 ./scripts/test-c 349
 ./scripts/test-c --sanitize 349
 ```
 
-当前状态：已完成。Git 记录：`fb98e82`（2026-07-26）。2026-09-05 复核：`./scripts/test-c 349` 与 `./scripts/test-c --sanitize 349` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。需要复盘时可重新实现，Git 历史保留当前版本。未记录力扣在线提交回执。
+C 实作已完成。Git 记录：`fb98e82`（2026-07-26）。2026-09-05 复核：`./scripts/test-c 349` 与 `./scripts/test-c --sanitize 349` 均为 `2/2 Examples passed`，正式源码通过 `LEETCODE_C_COMPAT_OK`。未记录力扣在线提交回执。
+
+在仓库根目录运行 `./scripts/practice show lc:349` 查看本题的各语言入口。其他题目见[训练导航](../../TRAINING.md)。

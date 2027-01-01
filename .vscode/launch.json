@@ -2,12 +2,28 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug current C problem Examples",
+      "name": "力扣：调试 C 样例",
       "type": "lldb",
       "request": "launch",
       "program": "${fileDirname}/.build/test-c",
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "C: build current problem"
+      "preLaunchTask": "编程训练：编译当前实现"
+    },
+    {
+      "name": "力扣：调试 C++ 样例",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${fileDirname}/.build/test-cpp",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "编程训练：编译当前实现"
+    },
+    {
+      "name": "力扣：调试 Rust 样例",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${fileDirname}/.build/test-rust",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "编程训练：编译当前实现"
     }
   ]
 }

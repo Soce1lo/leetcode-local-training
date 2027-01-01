@@ -4,6 +4,6 @@
 /test.plist
 /work/
 /.omo/run-continuation/
-problems/**/c/.build/
-external-problems/**/c/.build/
-external-problems/**/cpp/.build/
+problems/**/.build/
+external-problems/**/.build/
+__pycache__/

@@ -1,10 +1,6 @@
 # 外部输入题目
 
-本目录保存 LeetCode 之外、采用标准输入/标准输出协议的练习题。它与 `problems/` 完全独立：
-
-- `problems/` 只保存 LeetCode 题目，使用函数签名、`solution.c`、`test.c` 和力扣提交链路；
-- `external-problems/` 按来源和课程分组，使用完整的 `main` 程序、`.in/.out` 样例文件和独立脚本；
-- 外部题目不会进入 `.cache/leetcode-cli/`，也不能通过 `scripts/leetcode submit` 提交。
+本目录按来源和课程保存标准输入/标准输出题目。[统一训练索引](../TRAINING.md)按能力点和算法查找本地题目。外部题使用包含 `main` 的程序和原页面的输入输出样例，力扣题使用 `problems/` 下的函数接口和本地测试驱动。
 
 ## 目录合同
 
@@ -20,18 +16,23 @@ external-problems/
             │   └── 01.out
             ├── c/
             │   └── main.c
-            └── cpp/
-                └── main.cpp
+            ├── cpp/
+            │   └── main.cpp
+            └── rust/
+                └── main.rs
 ```
 
-`c/main.c` 是标准输入/输出程序，必须包含 `main`。未开始解题时可以只保留 `c/README.md`，编译脚本会如实报告缺少 `main.c`。
+`metadata.json` 保存来源、原站编号、链接、输入协议和样例数量。各语言共用 `samples/`，只收录原页面实际提供的样例。每题按需添加所选语言的入口，尚未准备某语言时可能只有说明文档。显式执行 `./scripts/practice add <题目标识> --lang <语言>` 可创建空练习骨架。
 
-`cpp/main.cpp` 是可选的 C++17 入口，通过编译和样例脚本的 `--cpp` 参数选用。可从[卡码网设计模式课程](kamacoder/course-0014-design-patterns/README.md)进入 C++ 练习。
+## 构建与样例测试
 
-## C 编译与样例测试
+以[卡码网「积木工厂」](kamacoder/course-0014-design-patterns/0002-factory-method-block-factory/README.md)为例，题目标识 `kama:1076` 使用原站题号。
 
 ```sh
-./scripts/build-external-c external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
-./scripts/test-external-c external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
-./scripts/test-external-c --sanitize external-problems/kamacoder/course-0014-design-patterns/0001-singleton-shopping-cart
+./scripts/practice show kama:1076
+./scripts/practice build kama:1076 --lang c
+./scripts/practice test kama:1076 --lang c
+./scripts/practice test kama:1076 --lang c --sanitize
 ```
+
+选择 `--lang cpp` 构建和测试 C++17 实现，选择 `--lang rust` 使用本机 `rustc`。Sanitizer 适用于 C 和 C++。原有 `build-external-c` 和 `test-external-c` 仍可使用，传题目目录作为参数，C++ 额外传 `--cpp`。外部题的本地构建与测试使用独立脚本和样例，在线评测由原题平台提供。

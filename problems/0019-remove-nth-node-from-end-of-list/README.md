@@ -12,13 +12,15 @@
 | 2 | `head = [1]`，`n = 1` | `[]` |
 | 3 | `head = [1,2]`，`n = 1` | `[1]` |
 
-## C 训练
+## C 模板与本地验证
 
 练习定位待删节点、更新表头和管理节点寿命。本地测试逐个分配节点，约定解答释放摘下的节点，驱动验证并释放返回链。
 
-在 `c/solution.c` 中填写解答。`struct ListNode` 由力扣提供，本地定义在 `c/test.c`。在仓库根目录运行：
+C 模板 `c/solution.c` 待实现。`struct ListNode` 由力扣提供，本地定义在 `c/test.c`。在仓库根目录运行以下命令。
 
 ```sh
 ./scripts/test-c 19
 ./scripts/test-c --sanitize 19
 ```
+
+在仓库根目录运行 `./scripts/practice show lc:19` 查看本题的各语言入口。其他题目见[训练导航](../../TRAINING.md)。

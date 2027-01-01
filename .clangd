@@ -1,5 +1,5 @@
 If:
-  PathExclude: external-problems/.*/cpp/.*
+  PathExclude: (external-problems|problems)/.*/cpp/.*
 CompileFlags:
   Add:
     - -std=c11
@@ -11,7 +11,7 @@ CompileFlags:
     - uthash.h
 ---
 If:
-  PathMatch: external-problems/.*/cpp/.*
+  PathMatch: (external-problems|problems)/.*/cpp/.*
 CompileFlags:
   Add:
     - -std=c++17

@@ -59,13 +59,15 @@ Constraints:
 	1 <= s.length <= 10⁴
 	s consists of parentheses only '()[]{}'.
 
-## C 训练
+## C 模板与本地验证
 
 - [力扣中国站](https://leetcode.cn/problems/valid-parentheses/)
 - 训练点：NUL 终止字符串、数组栈、空栈检查。
-- 本地覆盖 5 个官方样例。C 模板待实现。
+- C 本地测试覆盖 5 个官方样例。C 模板待实现。
 
 ```sh
 ./scripts/test-c 20
 ./scripts/test-c --sanitize 20
 ```
+
+在仓库根目录运行 `./scripts/practice show lc:20` 查看本题的各语言入口。其他题目见[训练导航](../../TRAINING.md)。

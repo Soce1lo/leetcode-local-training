@@ -1,29 +1,23 @@
 # 卡码网课程 14：设计模式
 
-- 课程地址：<https://kamacoder.com/course.php?course_id=14>
-- 课程题目数：23（课程页确认）
-- 当前已获取：23
-- C11 最小框架：23/23（可离线编译，尚未实现解答）
-- C++17 练习模板：23/23（包含标准输入读取骨架）
-- 重点 C 实作：9/9 题材料已就绪，见[重点 C 实作离线入口](FOCUS-PRACTICE.md)
-- 题目协议：标准输入/标准输出
-- 仓库模块：`external-problems/`，不属于 LeetCode `problems/`
-- 内容权限：用户已于 2026-07-19 确认获得卡码网授权，可将题目内容保存并推送到本仓库
+课程页面列出 23 道题，仓库已收录全部题目的来源、输入输出协议和页面样例。23 道题均提供可编译的 C11 骨架和带标准输入读取骨架的 C++17 模板。用户于 2026-07-19 确认获得卡码网授权，可将题目内容保存并推送到本仓库。[卡码网设计模式课程](https://kamacoder.com/course.php?course_id=14)
 
-## C++ 练习
+从[统一训练索引](../../../TRAINING.md)按能力点和算法选题。[重点练习](FOCUS-PRACTICE.md)列出适合比较设计取舍的九道题，当前优先练习工厂方法。
 
-打开对应题目目录的 `cpp/main.cpp`，按 TODO 设计类、实现题目逻辑并输出结果。模板已经按题面的输入协议搭好读取流程，C 和 C++ 共用题目目录中的 `samples/`。
+## 本地练习
 
-在仓库根目录运行以下命令，以第 2 题「积木工厂」为例。
+用原站题号查找题目，再打开所选语言的实现入口。本目录表格中的序号用于查阅课程，命令中的 `kama:1076` 使用元数据的 `problem_id`。
+
+在仓库根目录以「积木工厂」为例：
 
 ```sh
-problem=external-problems/kamacoder/course-0014-design-patterns/0002-factory-method-block-factory
-./scripts/build-external-c --cpp "$problem"
-./scripts/test-external-c --cpp "$problem"
-./scripts/test-external-c --cpp --sanitize "$problem"
+./scripts/practice show kama:1076
+./scripts/practice build kama:1076 --lang cpp
+./scripts/practice test kama:1076 --lang cpp
+./scripts/practice test kama:1076 --lang cpp --sanitize
 ```
 
-第一条脚本命令编译模板。后两条命令在实现完成后核对官方样例，`--sanitize` 同时启用 AddressSanitizer 和 UndefinedBehaviorSanitizer。
+C 入口为 `c/main.c`，C++ 入口为 `cpp/main.cpp`。用 Rust 练习时准备 `rust/main.rs` 并选择 `--lang rust`，本地需要 `rustc`。各语言共用题目目录下的 `samples/`。构建可先检查骨架；实现完成后运行样例，C 和 C++ 可再用 `--sanitize` 检查内存错误与未定义行为。
 
 ## 已获取题目
 

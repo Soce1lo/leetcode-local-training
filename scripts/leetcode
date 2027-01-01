@@ -15,8 +15,8 @@ usage() {
 本地训练工作区的 LeetCode 兼容入口（show/submit 不是上游原生命令）
 
 用法：
-  leetcode show <id>                 拉取题面、C 模板和 Example
-  leetcode submit [id|路径]          提交 solution.c；题目目录内可省略参数
+  leetcode show <id> [--lang c|cpp|rust]  拉取题面、所选语言模板和 Example（默认 C）
+  leetcode submit [id|路径]              提交 C；多语言题目须指定 c/solution.c
   leetcode auth-check [id]           用真实题目请求验证在线认证；默认题号 1
   leetcode doctor [--online]         检查本地环境，可选真实在线认证
   leetcode upstream <args...>        直接调用上游 leetcode-cli（exec 除外）
@@ -26,59 +26,151 @@ Homebrew 上游原生命令：pick/edit/test/exec。
 EOF
 }
 
-show_problem() {
+validate_directory_path() {
+    local directory="$1"
+    local label="$2"
+
+    [[ "$directory" == /* ]] || directory="$(pwd -L)/$directory"
+    while [[ "$directory" != / ]]; do
+        while [[ "$directory" == */ && "$directory" != / ]]; do
+            directory="${directory%/}"
+        done
+        if [[ -L "$directory" ]]; then
+            # macOS 的系统入口会将 /tmp 和 /var 指向 /private 下的目录。
+            if [[ ( "$directory" != /tmp && "$directory" != /var ) ||
+                "$(readlink "$directory")" != "private$directory" ]]; then
+                die "${label}不允许使用符号链接：$directory"
+            fi
+        elif [[ -e "$directory" && ! -d "$directory" ]]; then
+            die "${label}不是目录：$directory"
+        fi
+        directory="$(dirname "$directory")"
+    done
+}
+
+validate_cache_files() {
+    local id="$1"
+    local entry=""
+
+    validate_directory_path "$STATE_CODE" "CLI 缓存目录"
+    shopt -s nullglob
+    for entry in "$STATE_CODE/$id-"*.solution.*; do
+        [[ "$entry" == /* ]] || entry="./$entry"
+        [[ ! -L "$entry" && -f "$entry" && -n "$(find "$entry" -links 1 -print)" ]] ||
+            die "CLI 模板或样例缓存必须是独立的普通文件：$entry"
+    done
+    shopt -u nullglob
+}
+
+show_problem() (
     local id_input="${1:-}"
     local id=""
     local padded=""
+    local lang="c"
+    local extension=""
     local desc_file=""
+    local heading=""
+    local title=""
+    local title_url="https://leetcode\.(cn|com)/problems/([a-z0-9-]+)(/|[?<#[:space:])]|$)"
+    local edit_output=""
     local generated=()
+    local local_candidates=()
     local source_file=""
     local source_tests=""
-    local remote_dir=""
+    local remote_base=""
     local slug=""
+    local problems_root="$WORKSPACE_ROOT/problems"
     local problem_dir=""
+    local solution_file=""
+    local destination=""
 
-    [[ "$id_input" =~ ^[0-9]+$ ]] || die "show 需要数字题号"
-    validate_leetcode_auth_configuration
-    id=$((10#$id_input))
+    if (($# == 3)) && [[ "$2" == --lang ]]; then
+        lang="$3"
+    elif (($# != 1)); then
+        die "用法：leetcode show <id> [--lang c|cpp|rust]"
+    fi
+    case "$lang" in
+        c|cpp) extension="$lang" ;;
+        rust) extension=rs ;;
+        *) die "不支持的题目语言：${lang}；可选 c、cpp、rust" ;;
+    esac
+    [[ "$id_input" =~ ^0*([1-9][0-9]{0,3})$ ]] || die "show 需要 1 到 9999 的数字题号"
+    id="${BASH_REMATCH[1]}"
     printf -v padded '%04d' "$id"
+    validate_leetcode_auth_configuration
     desc_file="$(mktemp "${TMPDIR:-/tmp}/leetcode-desc.XXXXXX")"
-    trap 'rm -f "$desc_file"' RETURN
+    trap 'rm -f -- "$desc_file"' EXIT
 
     run_leetcode_upstream_strict "$UPSTREAM" pick "$id" >"$desc_file" || die "上游 pick 失败；题面未写入工作区"
     [[ -s "$desc_file" ]] || die "上游 pick 没有返回题面"
-    run_leetcode_upstream_strict "$UPSTREAM" edit --lang c "$id" || die "上游 edit 失败；C 模板未生成"
+    heading="$(awk 'NF { print; exit }' "$desc_file")"
+    [[ "$heading" =~ ^\[([0-9]+)\][[:space:]]+(.+)[[:space:]]is\ on\ the\ run\.\.\.[[:space:]]*$ ]] ||
+        die "上游题面标题格式无效"
+    [[ "${BASH_REMATCH[1]}" == "$id" ]] || die "上游题面题号与请求的 $id 不符"
+    title="${BASH_REMATCH[2]}"
+    [[ "$title" =~ [^[:space:]] ]] || die "上游题面没有返回有效标题"
+    awk 'NF && ++nonempty == 2 { found = 1; exit } END { exit !found }' "$desc_file" ||
+        die "上游 pick 没有返回题面正文"
+
+    validate_cache_files "$id"
+    if ! edit_output="$(run_leetcode_upstream_strict "$UPSTREAM" edit --lang "$lang" "$id" 2>&1)"; then
+        printf '%s\n' "$edit_output" >&2
+        die "上游 edit 失败；$lang 模板未生成"
+    fi
+    if [[ "$edit_output" == *"This question doesn't support "* ]]; then
+        die "上游不支持题号 $id 的 $lang 模板"
+    fi
+    [[ -z "$edit_output" ]] || printf '%s\n' "$edit_output"
+    validate_cache_files "$id"
 
     shopt -s nullglob
-    generated=("$STATE_CODE/$id-"*.solution.c)
+    generated=("$STATE_CODE/$id-"*.solution."$extension")
+    local_candidates=("$problems_root/$padded-"*)
     shopt -u nullglob
-    ((${#generated[@]} == 1)) || die "未生成唯一 C 模板；检查 CLI 缓存配置和题目语言支持"
+    ((${#generated[@]} == 1)) || die "未生成唯一 $lang 模板；检查 CLI 缓存配置和题目语言支持"
 
     source_file="${generated[0]}"
-    remote_dir="$(basename "$source_file" .solution.c)"
-    slug="${remote_dir#"$id-"}"
-    problem_dir="$WORKSPACE_ROOT/problems/$padded-$slug"
-    mkdir -p "$problem_dir/c"
-
-    if [[ ! -f "$problem_dir/README.md" ]]; then
-        cp "$desc_file" "$problem_dir/README.md"
+    [[ -f "$source_file" && -s "$source_file" && ! -L "$source_file" ]] || die "CLI 模板缓存无效：$source_file"
+    remote_base="$(basename "$source_file" ".solution.$extension")"
+    slug="${remote_base#"$id-"}"
+    [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "CLI 模板缓存 slug 无效：$slug"
+    problem_dir="$problems_root/$padded-$slug"
+    ((${#local_candidates[@]} <= 1)) || die "题号 $id 已对应多个题目目录"
+    if ((${#local_candidates[@]} == 1)) && [[ "${local_candidates[0]}" != "$problem_dir" ]]; then
+        die "缓存 slug 与已有题目目录不符：$slug"
     fi
-    if [[ ! -f "$problem_dir/c/solution.c" ]]; then
-        cp "$source_file" "$problem_dir/c/solution.c"
+    if [[ "$title" =~ $title_url && "${BASH_REMATCH[2]}" != "$slug" ]]; then
+        die "缓存 slug 与题面原题链接不符：$slug"
     fi
 
-    source_tests="${source_file%.c}.tests.dat"
-    if [[ -f "$source_tests" ]]; then
-        cp "$source_tests" "$problem_dir/examples.txt"
+    [[ ! -L "$problems_root" && ! -L "$problem_dir" && ! -L "$problem_dir/$lang" ]] ||
+        die "题目或语言路径不允许使用符号链接：$problem_dir/$lang"
+    solution_file="$problem_dir/$lang/solution.$extension"
+    source_tests="${source_file%."$extension"}.tests.dat"
+    for destination in "$problem_dir/README.md" "$solution_file" "$problem_dir/examples.txt"; do
+        if [[ -L "$destination" || ( -e "$destination" && ! -f "$destination" ) ]]; then
+            die "题目目标路径不是普通文件：$destination"
+        fi
+    done
+
+    mkdir -p "$problem_dir/$lang"
+    [[ -e "$problem_dir/README.md" ]] || cp -n "$desc_file" "$problem_dir/README.md"
+    [[ -e "$solution_file" ]] || cp -n "$source_file" "$solution_file"
+    if [[ -f "$source_tests" && ! -e "$problem_dir/examples.txt" ]]; then
+        cp -n "$source_tests" "$problem_dir/examples.txt"
     fi
 
     printf '已拉取：%s\n' "$problem_dir"
-    printf '编辑：code "%s"\n' "$problem_dir/c/solution.c"
-    printf '提示：请为 Example 补充 %s 后运行本地测试。\n' "$problem_dir/c/test.c"
-}
+    printf '编辑：code "%s"\n' "$solution_file"
+    printf '查看本地练习：./scripts/practice show lc:%s\n' "$id"
+)
 
-submit_problem() {
+submit_problem() (
+    local target="${1-.}"
+    local target_path=""
+    local requested_padded=""
     local problem_dir=""
+    local implementation=""
     local base=""
     local padded=""
     local id=""
@@ -90,15 +182,59 @@ submit_problem() {
     local cache_sha=""
     local cache_candidates=()
 
-    validate_leetcode_auth_configuration
-    problem_dir="$(resolve_problem "${1:-.}")"
+    (($# <= 1)) || die "用法：leetcode submit [id|C 源码路径]"
+    [[ -n "$target" && "$target" != -* ]] || die "submit 需要题号、slug 或题目路径"
+    if [[ "$target" =~ ^[0-9]+$ ]]; then
+        [[ "$target" =~ ^0*([1-9][0-9]{0,3})$ ]] || die "submit 需要 1 到 9999 的数字题号"
+        printf -v requested_padded '%04d' "${BASH_REMATCH[1]}"
+    elif [[ -e "$target" || -L "$target" ]]; then
+        [[ ! -L "$target" ]] || die "提交路径不允许使用符号链接：$target"
+        if [[ -d "$target" ]]; then
+            validate_directory_path "$target" "提交路径"
+            target_path="$(cd -- "$target" && pwd -P)"
+        else
+            validate_directory_path "$(dirname "$target")" "提交路径"
+            target_path="$(cd -- "$(dirname "$target")" && pwd -P)/$(basename "$target")"
+        fi
+    fi
+
+    [[ ! -L "$WORKSPACE_ROOT/problems" ]] || die "LeetCode 题目根目录不允许使用符号链接"
+    problem_dir="$(resolve_problem "$target")"
+    [[ "${problem_dir%/*}" == "$(cd "$WORKSPACE_ROOT/problems" && pwd -P)" ]] ||
+        die "提交路径必须位于 problems/ 的直接题目目录"
     base="$(basename "$problem_dir")"
-    padded="${base%%-*}"
+    [[ "$base" =~ ^([0-9]{4})-[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "题目目录名无效：$base"
+    padded="${BASH_REMATCH[1]}"
     id=$((10#$padded))
     source_file="$problem_dir/c/solution.c"
 
+    if [[ -n "$requested_padded" ]]; then
+        [[ "$padded" == "$requested_padded" ]] || die "解析后的题目目录与请求题号不符：$base"
+    elif [[ -z "$target_path" ]]; then
+        [[ "${base#*-}" == "$target" ]] || die "解析后的题目目录与请求 slug 不符：$base"
+    else
+        case "$target_path" in
+            *.cpp|*.rs) die "只支持提交 C，请指定 $source_file" ;;
+            "$problem_dir"|"$problem_dir/c"|"$problem_dir/c/"*|"$problem_dir/README.md"|"$problem_dir/examples.txt") ;;
+            *) die "只支持提交 C，请指定 $source_file" ;;
+        esac
+    fi
+
+    if [[ "$target_path" != "$source_file" ]]; then
+        shopt -s nullglob
+        for implementation in "$problem_dir/"*/solution.*; do
+            if [[ "${implementation%/*}" != "$problem_dir/c" && -f "$implementation" ]]; then
+                die "题目包含多种语言，请明确指定 $source_file"
+            fi
+        done
+        shopt -u nullglob
+    fi
+
+    [[ ! -L "$problem_dir/c" && ! -L "$source_file" ]] || die "C 源码路径不允许使用符号链接：$source_file"
     [[ -f "$source_file" ]] || die "缺少 $source_file"
+    validate_leetcode_auth_configuration
     [[ -d "$STATE_CODE" ]] || die "找不到 CLI 题目缓存；请先运行 leetcode show $id"
+    validate_directory_path "$STATE_CODE" "CLI 缓存目录"
 
     shopt -s nullglob
     cache_candidates=("$STATE_CODE/$id-"*.solution.c)
@@ -106,9 +242,11 @@ submit_problem() {
     ((${#cache_candidates[@]} == 1)) ||
         die "题号 $id 需要唯一缓存文件，实际找到 ${#cache_candidates[@]} 个；请重新运行 leetcode show $id"
     remote_file="${cache_candidates[0]}"
+    [[ "$remote_file" == "$STATE_CODE/$id-${base#*-}.solution.c" && -f "$remote_file" && ! -L "$remote_file" ]] ||
+        die "C 缓存与题目目录不符：${remote_file}；请重新运行 leetcode show $id"
 
     snapshot="$(mktemp "${TMPDIR:-/tmp}/leetcode-submit-$id.XXXXXX.c")"
-    trap '[[ -z "$snapshot" ]] || rm -f -- "$snapshot"; [[ -z "$cache_tmp" ]] || rm -f -- "$cache_tmp"' RETURN
+    trap '[[ -z "$snapshot" ]] || rm -f -- "$snapshot"; [[ -z "$cache_tmp" ]] || rm -f -- "$cache_tmp"' EXIT
     cp "$source_file" "$snapshot"
 
     "$SCRIPT_DIR/check-leetcode-c-compat" "$snapshot"
@@ -138,7 +276,7 @@ submit_problem() {
     if ! cmp -s "$snapshot" "$source_file"; then
         printf '警告：在线提交期间本地 solution.c 发生了变化；本次提交仍对应上述 SHA-256 快照。\n' >&2
     fi
-}
+)
 
 check_auth() {
     local id_input="${1:-1}"

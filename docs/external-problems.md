@@ -7,10 +7,10 @@
 | 边界 | LeetCode 题目 | 外部输入题目 |
 | --- | --- | --- |
 | 根目录 | `problems/` | `external-problems/` |
-| 程序入口 | `c/solution.c` 中的题目函数 | `c/main.c` 或 `cpp/main.cpp` 中的完整程序 |
-| 样例 | README、`examples.txt`、`c/test.c` | `samples/NN.in` 与 `samples/NN.out` |
-| 本地命令 | `build-c`、`test-c` | `build-external-c`、`test-external-c` |
-| 在线提交 | `scripts/leetcode submit` | 由原题平台负责，仓库不提供通用提交命令 |
+| 程序入口 | 各实现的 `solution.*` 中的题目函数 | 各实现的 `main.*` 中的完整程序 |
+| 样例 | README、`examples.txt`、各自的样例驱动 | `samples/NN.in` 与 `samples/NN.out` |
+| 本地命令 | `./scripts/practice test lc:1 --lang c` | `./scripts/practice test kama:1076 --lang cpp` |
+| 在线提交 | `scripts/leetcode submit` 仅支持 C | 由原题平台负责，仓库不提供通用提交命令 |
 | 隐藏测试 | 力扣判题 | 原题平台判题 |
 
 两套脚本不互相调用，也不把外部题目同步到 `.cache/leetcode-cli/`。路径解析器会检查根目录：LeetCode 命令拒绝 `external-problems/`，外部命令也拒绝 `problems/`。
@@ -39,8 +39,13 @@ external-problems/<source>/<collection>/NNNN-slug/
 - `samples/NN.in` 与 `samples/NN.out` 必须成对，编号从 `01` 开始；
 - `c/main.c` 是包含 `main` 的完整 C11 程序，不使用 LeetCode 函数合同。
 - `cpp/main.cpp` 是可选的 C++17 程序，和 C 一样使用标准输入/输出。
+- `rust/main.rs` 使用 Rust 2021，按同一组标准输入输出验证。三个实现目录都按需创建。
 
 ## 编译与测试
+
+统一入口支持原站编号和题目内路径。例如 `./scripts/practice build kama:1076 --lang cpp` 编译工厂方法练习，`./scripts/practice test kama:1076 --lang cpp` 在实现后核对样例。Rust 入口使用 `--lang rust`，不支持 `--sanitize`。
+
+### 原有 C 和 C++ 脚本
 
 以下命令既接受题目目录，也接受题目目录内的文件：
 
@@ -68,8 +73,8 @@ make external-sanitize EXTERNAL_PROBLEM=external-problems/kamacoder/course-0014-
 3. 保存题面摘要和来源链接到 README；
 4. 只录入原页面实际提供的输入输出样例，不生成或推测隐藏测试；
 5. 写入 `metadata.json`，并用 `python3 -m json.tool` 验证；
-6. 用户开始解题时再创建 `c/main.c`，不要默认生成答案；
-7. 运行普通样例测试、Sanitizer 和 `./scripts/check-final-newline`。
+6. 将原站编号登记到训练配置并同步索引，按需要添加一种实现；
+7. 运行页面样例测试和 `./scripts/check-final-newline`。C 与 C++ 另跑 `--sanitize`。
 
 付费或受限内容只用于用户获授权的本地训练。提交或推送前必须重新确认仓库可见性与内容授权，不得把登录态、Cookie 或其他凭据写入仓库。
 

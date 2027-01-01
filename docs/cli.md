@@ -1,5 +1,7 @@
 # CLI 设计与命令边界
 
+本地选题、查找与验证使用 [`scripts/practice`](../scripts/practice)。例如 `./scripts/practice show lc:1` 只读本地记录。下面的 `scripts/leetcode show` 则会访问上游并导入题目资料。
+
 ## 为什么存在兼容层
 
 `leetcode-cli` 这个名称对应过多个项目。旧版工具曾使用 `show/submit`，但 Homebrew 当前的 `clearloop/leetcode-cli` 使用 `pick/edit/test/exec`。
@@ -7,7 +9,7 @@
 本工作区仍希望保留：
 
 - `leetcode show <id>` 拉取题目；
-- `leetcode submit` 提交当前训练代码；
+- `leetcode submit` 提交指定的 C 解答；
 - `problems/0001-slug/c/solution.c` 的四位题号目录；
 - CLI 缓存与正式训练文件分离。
 
@@ -40,20 +42,22 @@ type -a leetcode
 
 ### `leetcode show <id>`
 
-内部流程：
+```sh
+./scripts/leetcode show 1 --lang cpp
+./scripts/practice add lc:1 --lang cpp
+```
 
-1. 上游 `pick <id>` 获取并输出题面；
-2. 上游 `edit --lang c <id>` 生成 C 模板和测试数据缓存；
-3. 首次拉取时将题面写入 `problems/NNNN-slug/README.md`；
-4. 首次拉取时将模板复制为 `c/solution.c`；
-5. 将官方输入保存为 `examples.txt`；
-6. 已存在的 `README.md` 和 `solution.c` 不会被重新拉取覆盖。
+第一条需要上游和正常认证。可选 `c`、`cpp`、`rust`，省略时沿用 C。脚本先用 `pick` 获取题面，再用 `edit --lang` 请求对应模板。只有上游提供该题的目标语言模板且缓存能唯一定位时，才向同一题目目录补入相应的 `solution.c`、`solution.cpp` 或 `solution.rs`。不覆盖已有题面、解答和共享 `examples.txt`。若上游未返回样例，按原题核对后补充官方输入。
+
+第二条完全离线，已有解答时只补缺少的测试驱动。上游不提供某种模板时也可以在已有题目目录直接使用 `practice add`，自己按原题填写接口和官方样例。首次收录一道新题时，还需在 [训练配置](../config/training.json) 登记并运行 `./scripts/practice index`。
 
 ### `leetcode auth-check [id]`
 
 内部调用上游 `pick`，但不把题面或模板写入正式 `problems/`。只有上游未输出已知错误标记、返回了非空题面时才通过；默认使用题号 `1`。
 
 ### `leetcode submit [id|路径]`
+
+只提交 C 解答。同题存在其他实现时，必须显式指定，例如 `./scripts/leetcode submit problems/0001-two-sum/c/solution.c`。传入其他语言的文件、目录或多实现题号会在调用上游前失败。不要用此命令提交外部题。
 
 内部流程：
 
@@ -65,7 +69,7 @@ type -a leetcode
 6. 输出源码、缓存和哈希后调用上游 `exec <id>`；
 7. 输出力扣在线判题结果。
 
-不传参数时，当前目录必须位于某个题目目录内部。
+省略参数仅适用于只有 C 实现的题目根目录或其 C 目录。
 
 ## 上游原生命令的实际影响
 
@@ -133,7 +137,7 @@ LEETCODE_SITE=leetcode.com ./scripts/configure-leetcode-cli
 
 ## 验收口径
 
-第一阶段的命令验收特指工作区兼容层：
+以下示例用于单个 C 实现的兼容层验收。最后一条会真实提交，需要单独的明确授权。
 
 ```sh
 leetcode show <id>
